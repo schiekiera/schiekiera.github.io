@@ -30,8 +30,8 @@ Spike-and-slab regression is the standard Bayesian answer. Each coefficient is e
 **LinearPFN** takes a different route. It is a prior-data fitted network (PFN): a transformer trained once on millions of synthetic datasets drawn from an explicit spike-and-slab prior, so that afterwards a single forward pass over a new dataset approximates the posterior under that prior.
 
 <div class="figure-container">
-  <img src="/assets/img/blog/linear_pfn/visual_abstract.png" alt="Pretraining and prediction of LinearPFN" data-zoomable>
-  <span class="figure-caption">Pretraining and prediction of LinearPFN. Top: each prior draw fixes an active set and spike-or-slab coefficients for one synthetic dataset, and the loss compares the network's output with them. Bottom: in every layer, each cell first attends to the other cells in its row and then to the other cells in its column, and an MLP then updates each cell on its own. One forward pass over a new dataset returns inclusion probabilities and posterior-mean coefficients for every main effect and interaction, and a posterior predictive distribution for each query row.</span>
+  <iframe class="anim-figure" src="/assets/html/blog/linear_pfn/pretraining_loop.html" style="--ar: 1040 / 664" loading="lazy" title="Animated figure: pretraining LinearPFN on draws from the prior"></iframe>
+  <span class="figure-caption">Pretraining. Each draw from the spike-and-slab prior fixes an active set and coefficients for one synthetic dataset, and the loss compares the network's output with that known answer. Repeated over 2.4 million synthetic datasets.</span>
 </div>
 
 ## Contributions
@@ -64,22 +64,18 @@ LinearPFN learns whatever its training prior contains, so the prior is the centr
 The predictor matrix is built to resemble the tables social scientists actually analyze. A share of the columns loads on latent factors, standing in for the multi-item scales through which constructs like IQ or social capital are measured, and the remaining columns are correlated manifest variables. After shuffling the column order, a Gaussian copula maps each column to a Gaussian, Likert, binary, count or skewed marginal.
 
 <div class="figure-container">
-  <img src="/assets/img/blog/linear_pfn/predictor_prior.png" alt="Predictor prior" data-zoomable>
-  <span class="figure-caption">Predictor prior. Left: the generic block is generated jointly from a random correlation matrix, and the factor block loads on latent factors. Middle: the two blocks are merged and the column order is shuffled. Right: a Gaussian copula maps each column to its marginal, either unchanged (Gaussian) or transformed to a Likert, binary, count or skewed family.</span>
-</div>
-
-### Active-effects and effect-size priors
-
-Every dataset follows **strong heredity**: an interaction can only be active when both of its parent main effects are. Active sets are drawn from a 50/50 mixture of a _count prior_ (draw how many effects are active, then pick them) and a _rate prior_ (draw an inclusion rate, then include each candidate with that probability). The slab scale is drawn per dataset and calibrated so that the standardized effect of an active main effect has prior quartiles of 0.078, 0.169 and 0.294, close to the meta-analytic norms of 0.11, 0.19 and 0.29 for correlations in psychology. Interactions get half the slab variance of main effects.
-
-<div class="figure-container">
-  <img src="/assets/img/blog/linear_pfn/active_outcome.png" alt="Active-effects and effect-size priors" data-zoomable>
-  <span class="figure-caption">Active-effects prior (top): the active main effects and interactions are drawn under either the count prior or the rate prior, respecting strong heredity. Effect-size prior (bottom): the noise variance and slab scale are drawn per dataset, active coefficients come from the slab, inactive ones are exactly zero, and the outcome follows the linear model with Gaussian noise.</span>
+  <iframe class="anim-figure" src="/assets/html/blog/linear_pfn/predictor_prior_loop.html" style="--ar: 1040 / 576" loading="lazy" title="Animated figure: the predictor prior"></iframe>
+  <span class="figure-caption">Predictor prior. The generic block is generated jointly from a random correlation matrix, and the factor block loads on latent factors. The two blocks are merged and the column order is shuffled. A Gaussian copula then maps each column to its marginal, either unchanged (Gaussian) or transformed to a Likert, binary, count or skewed family.</span>
 </div>
 
 ## Architecture
 
 LinearPFN is built on nanoTabPFN, a lightweight implementation of TabPFN. Each cell of the table becomes a token, and 8 transformer blocks alternate attention across features (within a row) and attention across rows (within a column). The model has 31.5M parameters and was trained for 37,500 steps on 2.4M synthetic datasets on two H200 GPUs.
+
+<div class="figure-container">
+  <iframe class="anim-figure" src="/assets/html/blog/linear_pfn/forward_pass_loop.html" style="--ar: 1040 / 540" loading="lazy" title="Animated figure: one forward pass through LinearPFN"></iframe>
+  <span class="figure-caption">One forward pass. Every cell is a token. In each of the 8 layers, each cell first attends to the other cells in its row, then to the other cells in its column, and an MLP then updates each cell on its own. The context rows are pooled for the selection and coefficient heads; the query row goes to the regression head unpooled.</span>
+</div>
 
 Three heads read the final representation in the same forward pass:
 
@@ -97,15 +93,6 @@ Three heads read the final representation in the same forward pass:
     <p>Returns a posterior predictive distribution for each query row as a bar distribution, as in TabPFN.</p>
   </div>
 </div>
-
-One design detail matters for interactions: the table holds $$x_j$$ and $$x_k$$ but not their product, so no cell belongs to the interaction $$x_j x_k$$. Its input is therefore assembled from the two parent columns, combining _mean-then-combine_ summaries (what the network knows about each parent) with _combine-then-mean_ summaries, which multiply cells within each row before averaging and so carry the evidence for the interaction itself.
-
-<div class="figure-container">
-  <img src="/assets/img/blog/linear_pfn/heads.png" alt="The three read-out heads" data-zoomable>
-  <span class="figure-caption">The three read-out heads. Path A averages each predictor column over the context rows. Paths B and C multiply the cells of two predictor columns within each row (in C also with the outcome cell) and then average. Path D is the outcome cell of a query row, not pooled. The selection and coefficient heads each use a main MLP and a pair MLP; the regression head maps each query row to a bar distribution.</span>
-</div>
-
-Following the median probability model, LinearPFN selects every effect whose PIP exceeds one half.
 
 ## Results
 
@@ -129,8 +116,8 @@ The main benchmark combines real predictor matrices with outcomes drawn from the
 LinearPFN is ahead in selection in every slice of the data. Against SuSiE, the closest baseline, the paired F1 difference per dataset is +0.118 (95% bootstrap interval [+0.114, +0.122]). The lasso, glinternet and hierNet tend to select many inactive effects, while SuSiE and stability selection miss more active ones. In coefficient error, LinearPFN matches the best baseline (hierNet) rather than beating it.
 
 <div class="figure-container">
-  <img src="/assets/img/blog/linear_pfn/ip_sweeps_three.png" alt="Benchmark results sliced by predictors, rows, density and signal" data-zoomable>
-  <span class="figure-caption">Benchmark on 383 real predictor matrices, 10,000 datasets with outcomes drawn from the prior. Left: selection, F1 per dataset at each method's own selection rule. Middle: ranking, AUC per dataset. Right: estimation, coefficient RMSE over every candidate effect. Each panel slices the same datasets by the number of predictors, the number of rows, the density and the R².</span>
+  <iframe class="anim-figure" src="/assets/html/blog/linear_pfn/benchmark_explorer.html" style="--ar: 1040 / 620" loading="lazy" title="Interactive benchmark results sliced by predictors, rows, density and signal"></iframe>
+  <span class="figure-caption">Benchmark on 383 real predictor matrices, 10,000 datasets with outcomes drawn from the prior. Pick a metric (selection: F1 per dataset at each method's own selection rule; ranking: AUC per dataset; estimation: coefficient RMSE over every candidate effect) and slice the same datasets by the number of predictors, the number of rows, the density or the R². Hover a method to compare it, click to hide it.</span>
 </div>
 
 ### Outcomes outside the prior
