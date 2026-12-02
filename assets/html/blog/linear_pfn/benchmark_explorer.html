@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinearPFN benchmark explorer</title>
+<!--
+  Interactive figure: the main LinearPFN benchmark (383 real predictor matrices, 10,000 datasets with
+  outcomes drawn from the prior), one panel at a time. Replaces the static ip_sweeps_three figure.
+    tabs (top)       metric: selection (F1 per dataset), ranking (AUC per dataset), estimation
+                     (coefficient RMSE over every candidate effect)
+    chips (second)   slice the same datasets by predictors p, rows n, density k_main/p or signal R^2
+    legend (right)   hover to pick out a method, click (or Enter / Space) to hide or show it
+    points           hover (or tap) for the exact value
+  Switching tabs or slices morphs the lines; the y axis rescales only when the metric changes, so
+  slices of one metric stay comparable. prefers-reduced-motion switches without animation.
+
+  Not a loop, so publish_to_blog.py copies it unchanged.
+
+  Values read off the paper figure: context/latex/linearpfn/figures/ip_sweeps_three.pdf (matplotlib
+  vector output). The marker positions in its content stream were mapped back to data units with the
+  axis gridlines/tick labels of each panel (exact linear calibration, error < 1e-4), then rounded to
+  3 decimals. Replace DATA with the pipeline's reports/paper/*.json values if they are at hand.
+
+  URL options:
+    ?metric=f1|auc|rmse   start on this metric
+    ?slice=p|n|density|signal
+    ?bg=transparent       transparent instead of white background
+-->
+<style>
+  :root { --bg: #ffffff; }
+  html, body { margin: 0; height: 100%; background: var(--bg); }
+  body { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  svg  { width: 100vw; height: 100vh; display: block; }
+  .serif { font-family: "Latin Modern Roman", "CMU Serif", "Times New Roman", Times, serif; }
+  .sans  { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .btn { cursor: pointer; outline: none; }
+  .btn .ring { opacity: 0; transition: opacity .15s; }
+  .btn:focus-visible .ring { opacity: 1; }
+  .btn:hover .bg-off { fill: #F3F4F6; }
+  .series, .legend-item { transition: opacity .25s; }
+  .hit { cursor: default; }
+  @media (prefers-reduced-motion: reduce) { .series, .legend-item, .btn .ring { transition: none; } }
+</style>
+</head>
+<body>
+<svg id="fig" xmlns="http://www.w3.org/2000/svg" role="group"
+     aria-label="Interactive line chart of the LinearPFN benchmark. Choose a metric (F1, AUC or coefficient RMSE) and a slicing (by predictors, rows, density or signal) to compare LinearPFN with SuSiE, glinternet, hierNet, lasso and stability selection."></svg>
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   1. DATA  (values read off the paper figure; see the note at the top)
+   ===================================================================== */
+const DATA = {
+  f1: {
+    p: { x: ["3-5", "6-10", "11-20", "21-30"],
+      SuSiE: [0.692, 0.678, 0.661, 0.54],
+      glinternet: [0.717, 0.584, 0.507, 0.425],
+      hierNet: [0.718, 0.544, 0.447, 0.374],
+      lasso: [0.665, 0.502, 0.399, 0.308],
+      stability: [0.63, 0.579, 0.527, 0.442],
+      LinearPFN: [0.787, 0.794, 0.779, 0.699],
+    },
+    n: { x: ["30-199", "200-499", "500-999", "1000-1999"],
+      SuSiE: [0.44, 0.573, 0.704, 0.804],
+      glinternet: [0.553, 0.564, 0.567, 0.58],
+      hierNet: [0.542, 0.525, 0.517, 0.529],
+      lasso: [0.456, 0.47, 0.49, 0.496],
+      stability: [0.473, 0.485, 0.56, 0.629],
+      LinearPFN: [0.63, 0.723, 0.822, 0.865],
+    },
+    density: { x: ["0.1", "0.3", "0.5", "0.7", "0.9"],
+      SuSiE: [0.729, 0.663, 0.612, 0.602, 0.671],
+      glinternet: [0.458, 0.49, 0.551, 0.617, 0.726],
+      hierNet: [0.36, 0.438, 0.521, 0.606, 0.725],
+      lasso: [0.344, 0.404, 0.464, 0.537, 0.652],
+      stability: [0.494, 0.532, 0.548, 0.574, 0.624],
+      LinearPFN: [0.825, 0.779, 0.744, 0.737, 0.784],
+    },
+    signal: { x: ["0.1", "0.3", "0.5", "0.7", "0.9"],
+      SuSiE: [0.616, 0.701, 0.711, 0.704, 0.546],
+      glinternet: [0.576, 0.583, 0.574, 0.556, 0.553],
+      hierNet: [0.548, 0.535, 0.522, 0.506, 0.539],
+      lasso: [0.504, 0.508, 0.495, 0.469, 0.425],
+      stability: [0.513, 0.593, 0.62, 0.631, 0.416],
+      LinearPFN: [0.721, 0.8, 0.818, 0.819, 0.709],
+    },
+  },
+  auc: {
+    p: { x: ["3-5", "6-10", "11-20", "21-30"],
+      SuSiE: [0.837, 0.873, 0.866, 0.82],
+      glinternet: [0.781, 0.809, 0.793, 0.766],
+      hierNet: [0.897, 0.935, 0.932, 0.9],
+      lasso: [0.789, 0.841, 0.835, 0.798],
+      stability: [0.782, 0.839, 0.831, 0.799],
+      LinearPFN: [0.955, 0.97, 0.971, 0.956],
+    },
+    n: { x: ["30-199", "200-499", "500-999", "1000-1999"],
+      SuSiE: [0.766, 0.806, 0.882, 0.918],
+      glinternet: [0.708, 0.756, 0.811, 0.85],
+      hierNet: [0.879, 0.888, 0.93, 0.954],
+      lasso: [0.747, 0.782, 0.838, 0.876],
+      stability: [0.766, 0.774, 0.835, 0.86],
+      LinearPFN: [0.94, 0.948, 0.974, 0.983],
+    },
+    density: { x: ["0.1", "0.3", "0.5", "0.7", "0.9"],
+      SuSiE: [0.919, 0.876, 0.843, 0.814, 0.821],
+      glinternet: [0.871, 0.811, 0.774, 0.75, 0.751],
+      hierNet: [0.969, 0.931, 0.908, 0.893, 0.901],
+      lasso: [0.889, 0.84, 0.813, 0.79, 0.773],
+      stability: [0.891, 0.835, 0.807, 0.786, 0.77],
+      LinearPFN: [0.991, 0.974, 0.955, 0.941, 0.963],
+    },
+    signal: { x: ["0.1", "0.3", "0.5", "0.7", "0.9"],
+      SuSiE: [0.847, 0.882, 0.882, 0.874, 0.789],
+      glinternet: [0.773, 0.81, 0.814, 0.815, 0.747],
+      hierNet: [0.92, 0.935, 0.936, 0.928, 0.882],
+      lasso: [0.784, 0.832, 0.847, 0.85, 0.793],
+      stability: [0.791, 0.833, 0.846, 0.847, 0.772],
+      LinearPFN: [0.964, 0.974, 0.973, 0.97, 0.943],
+    },
+  },
+  rmse: {
+    p: { x: ["3-5", "6-10", "11-20", "21-30"],
+      SuSiE: [0.07, 0.045, 0.04, 0.059],
+      glinternet: [0.077, 0.038, 0.03, 0.033],
+      hierNet: [0.063, 0.038, 0.032, 0.035],
+      lasso: [0.07, 0.045, 0.036, 0.049],
+      stability: [0.09, 0.074, 0.051, 0.054],
+      LinearPFN: [0.066, 0.036, 0.031, 0.032],
+    },
+    n: { x: ["30-199", "200-499", "500-999", "1000-1999"],
+      SuSiE: [0.085, 0.065, 0.041, 0.028],
+      glinternet: [0.075, 0.065, 0.037, 0.02],
+      hierNet: [0.075, 0.052, 0.033, 0.02],
+      lasso: [0.087, 0.06, 0.035, 0.025],
+      stability: [0.098, 0.065, 0.1, 0.038],
+      LinearPFN: [0.067, 0.048, 0.034, 0.023],
+    },
+    density: { x: ["0.1", "0.3", "0.5", "0.7", "0.9"],
+      SuSiE: [0.019, 0.038, 0.049, 0.067, 0.083],
+      glinternet: [0.019, 0.029, 0.039, 0.054, 0.08],
+      hierNet: [0.018, 0.031, 0.039, 0.053, 0.067],
+      lasso: [0.024, 0.038, 0.046, 0.06, 0.076],
+      stability: [0.03, 0.047, 0.056, 0.074, 0.132],
+      LinearPFN: [0.017, 0.027, 0.037, 0.051, 0.071],
+    },
+    signal: { x: ["0.1", "0.3", "0.5", "0.7", "0.9"],
+      SuSiE: [0.033, 0.031, 0.038, 0.053, 0.101],
+      glinternet: [0.034, 0.03, 0.032, 0.039, 0.086],
+      hierNet: [0.034, 0.03, 0.032, 0.041, 0.072],
+      lasso: [0.037, 0.034, 0.038, 0.049, 0.085],
+      stability: [0.052, 0.043, 0.044, 0.057, 0.143],
+      LinearPFN: [0.029, 0.028, 0.031, 0.04, 0.075],
+    },
+  },
+};
+
+const METHODS = [            // paper order; LinearPFN is drawn last, on top
+  { key: 'SuSiE',      color: '#E69F00', marker: 'square' },
+  { key: 'glinternet', color: '#009E73', marker: 'triangle' },
+  { key: 'hierNet',    color: '#D55E00', marker: 'diamond' },
+  { key: 'lasso',      color: '#CC79A7', marker: 'down' },
+  { key: 'stability',  color: '#1d1d1f', marker: 'plus' },
+  { key: 'LinearPFN',  color: '#0072B2', marker: 'circle' },
+];
+const METRICS = {
+  f1:   { tab: 'Selection', short: 'F1',   axis: 'F1 per dataset',   better: 'higher', domain: [0.3, 0.9],  step: 0.1,  digits: 3 },
+  auc:  { tab: 'Ranking',   short: 'AUC',  axis: 'AUC per dataset',  better: 'higher', domain: [0.7, 1.0],  step: 0.05, digits: 3 },
+  rmse: { tab: 'Estimation', short: 'RMSE', axis: 'coefficient RMSE', better: 'lower', domain: [0.0, 0.15], step: 0.03, digits: 3 },
+};
+const SLICES = {             // label: plain word + math symbol (serif italic); axis: math for the x axis
+  p:       { word: 'predictors', sym: 'p',  title: 'number of predictors', axis: [['p', 'i']] },
+  n:       { word: 'rows',       sym: 'n',  title: 'number of rows',       axis: [['n', 'i']] },
+  density: { word: 'density',    sym: '',   title: 'density of the active set', axis: [['k', 'i'], ['main', 'sub'], [' / ', ''], ['p', 'i']] },
+  signal:  { word: 'signal',     sym: 'R²', title: 'signal strength',      axis: [['R', 'i'], ['2', 'sup']] },
+};
+
+const C = { ink: '#1d1d1f', text: '#3a3a3c', muted: '#6b6b6b', faint: '#A9AEB6', grid: '#E6E8EB',
+            card: '#FBFBFC', cardStroke: '#E3E5E8', accent: '#0072B2', good: '#2E9E6A', bad: '#B5532B' };
+
+/* =====================================================================
+   2. SETTINGS AND GEOMETRY
+   ===================================================================== */
+const params = new URLSearchParams(location.search);
+if (params.get('bg') === 'transparent') document.documentElement.style.setProperty('--bg', 'transparent');
+const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DUR = REDUCE ? 0 : 650;                        // ms per transition
+
+const W = 1040, H = 620;
+const PLOT = { x0: 96, x1: 780, y0: 152, y1: 520 };  // y0 top, y1 bottom (SVG units)
+const PADX = 34;                                     // inset of the first/last category
+const LEG = { x: 826, y: 176, gap: 42 };
+const K = 97;                                        // samples per line while morphing (96 = 3 * 4 * 8)
+
+/* =====================================================================
+   3. SVG HELPERS
+   ===================================================================== */
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('fig');
+svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+function el(tag, attrs = {}, parent = svg) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  parent.appendChild(e);
+  return e;
+}
+function text(parent, x, y, str, attrs = {}) {
+  const e = el('text', { x, y, ...attrs }, parent);
+  e.textContent = str;
+  return e;
+}
+/* Math label from parts [[str, kind]]: kind 'i' italic, 'sub' / 'sup' small and shifted, '' upright. */
+function mathParts(parent, parts, fs) {
+  let level = 0;
+  parts.forEach(([s, kind]) => {
+    const lev = kind === 'sub' ? 1 : kind === 'sup' ? -1 : 0;
+    const a = {};
+    if (kind === 'i') a['font-style'] = 'italic';
+    if (lev) a['font-size'] = fs * 0.68;
+    if (lev !== level) { a.dy = (lev - level) * fs * (lev === -1 || level === -1 ? 0.36 : 0.24); level = lev; }
+    el('tspan', a, parent).textContent = s.replace(/ /g, ' ');
+  });
+  if (level) el('tspan', { dy: -level * fs * 0.3 }, parent).textContent = '​';
+}
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, p) => a + (b - a) * p;
+const easeInOut = x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const fmt = (v, d) => v.toFixed(d);
+
+/* Marker path centred at (0, 0), about 11 units across. */
+function markerPath(kind) {
+  const r = 5.2;
+  switch (kind) {
+    case 'square':   return `M ${-r * 0.85} ${-r * 0.85} h ${r * 1.7} v ${r * 1.7} h ${-r * 1.7} Z`;
+    case 'triangle': return `M 0 ${-r * 1.1} L ${r} ${r * 0.75} L ${-r} ${r * 0.75} Z`;
+    case 'down':     return `M 0 ${r * 1.1} L ${r} ${-r * 0.75} L ${-r} ${-r * 0.75} Z`;
+    case 'diamond':  return `M 0 ${-r * 1.15} L ${r * 0.9} 0 L 0 ${r * 1.15} L ${-r * 0.9} 0 Z`;
+    case 'plus':     return `M ${-r} 0 H ${r} M 0 ${-r} V ${r}`;
+    default:         return `M ${-r} 0 A ${r} ${r} 0 1 0 ${r} 0 A ${r} ${r} 0 1 0 ${-r} 0 Z`;
+  }
+}
+function drawMarker(parent, kind, color, attrs = {}) {
+  const plus = kind === 'plus';
+  return el('path', { d: markerPath(kind), fill: plus ? 'none' : color, stroke: plus ? color : '#ffffff',
+                      'stroke-width': plus ? 2.6 : 1.2, 'stroke-linecap': 'round', ...attrs }, parent);
+}
+
+/* =====================================================================
+   4. STATIC LAYOUT
+   ===================================================================== */
+const state = {
+  metric: METRICS[params.get('metric')] ? params.get('metric') : 'f1',
+  slice: SLICES[params.get('slice')] ? params.get('slice') : 'p',
+  hidden: new Set(), focus: null,
+};
+
+/* A keyboard-accessible SVG button: rounded rect, label built by fill(g), click / Enter / Space. */
+function button(parent, x, y, h, buildLabel, onPress, { rx = h / 2, padX = 16 } = {}) {
+  const g = el('g', { class: 'btn', role: 'button', tabindex: 0 }, parent);
+  const bg = el('rect', { x, y, height: h, rx, class: 'bg-off', fill: '#ffffff', stroke: '#C5CAD1', 'stroke-width': 1.2 }, g);
+  const ring = el('rect', { x: x - 3, y: y - 3, height: h + 6, rx: rx + 3, fill: 'none', stroke: C.accent, 'stroke-width': 2, class: 'ring' }, g);
+  const label = el('text', { x: x + padX, y: y + h / 2 + 5.5, class: 'sans', 'font-size': 15 }, g);
+  buildLabel(label);
+  const w = label.getComputedTextLength() + 2 * padX;
+  bg.setAttribute('width', w); ring.setAttribute('width', w + 6);
+  const press = e => { e.preventDefault(); onPress(); };
+  g.addEventListener('click', press);
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') press(e); });
+  return { g, bg, label, w,
+           set(on) { bg.setAttribute('fill', on ? C.ink : '#ffffff'); bg.setAttribute('stroke', on ? C.ink : '#C5CAD1');
+                     bg.setAttribute('class', on ? '' : 'bg-off');
+                     label.setAttribute('fill', on ? '#ffffff' : C.text); g.setAttribute('aria-pressed', on); } };
+}
+
+// ---- row 1: metric tabs, and the "higher / lower is better" hint ----
+const tabs = {};
+let tabsRight = 0;
+{
+  let x = 24;
+  for (const [key, m] of Object.entries(METRICS)) {
+    const b = button(svg, x, 20, 38, t => {
+      el('tspan', { 'font-weight': 700 }, t).textContent = m.tab;
+      el('tspan', { 'font-weight': 400, 'fill-opacity': 0.75 }, t).textContent = `  ${m.short}`;
+    }, () => setView(key, state.slice), { rx: 10 });
+    tabs[key] = b; x += b.w + 8;
+  }
+  tabsRight = x;
+}
+const hint = el('g', {}, svg);
+const hintArrow = el('path', { fill: C.good }, hint);
+const hintText = text(hint, 0, 45, '', { class: 'sans', 'font-size': 15, 'font-weight': 600, fill: C.good });
+
+// ---- row 2: slicing chips ----
+const chips = {};
+{
+  text(svg, 26, 97, 'slice by', { class: 'sans', 'font-size': 14, fill: C.muted });
+  let x = 92;
+  for (const [key, s] of Object.entries(SLICES)) {
+    const b = button(svg, x, 76, 32, t => {
+      el('tspan', {}, t).textContent = s.word;
+      if (s.sym) {
+        const m = el('tspan', { class: 'serif', 'font-style': 'italic', 'font-size': 17 }, t);
+        m.textContent = ` ${s.sym}`;
+      }
+    }, () => setView(state.metric, key), { padX: 14 });
+    chips[key] = b; x += b.w + 8;
+  }
+}
+
+// ---- plot frame, title, axes ----
+const gGrid = el('g', {}, svg);
+const gPlot = el('g', {}, svg);
+const gHit = el('g', {}, svg);
+const subtitle = text(svg, PLOT.x0, 136, '', { class: 'sans', 'font-size': 16, 'font-weight': 600, fill: C.text });
+const yLabel = text(svg, 0, 0, '', { class: 'sans', 'font-size': 14, fill: C.muted, 'text-anchor': 'middle',
+                                      transform: `translate(30 ${(PLOT.y0 + PLOT.y1) / 2}) rotate(-90)` });
+const xLabel = el('text', { x: (PLOT.x0 + PLOT.x1) / 2, y: 578, class: 'serif', 'font-size': 20, 'text-anchor': 'middle', fill: C.text }, svg);
+el('line', { x1: PLOT.x0, x2: PLOT.x1, y1: PLOT.y1, y2: PLOT.y1, stroke: '#C5CAD1', 'stroke-width': 1.2 }, svg);
+text(svg, W - 20, 610, '383 real predictor matrices, 10,000 datasets, outcomes drawn from the prior',
+     { class: 'sans', 'font-size': 12, fill: C.faint, 'text-anchor': 'end' });
+
+// ---- series: one line + markers per method ----
+const series = METHODS.map(m => {
+  const g = el('g', { class: 'series' }, gPlot);
+  const line = el('path', { fill: 'none', stroke: m.color, 'stroke-width': m.key === 'LinearPFN' ? 3.2 : 2,
+                            'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, g);
+  const marks = [0, 1, 2, 3, 4].map(() => drawMarker(g, m.marker, m.color));
+  const hits = [0, 1, 2, 3, 4].map(i => {
+    const c = el('circle', { r: 11, fill: 'transparent', class: 'hit' }, gHit);
+    c.addEventListener('mouseenter', () => showTip(m, i));
+    c.addEventListener('mouseleave', hideTip);
+    c.addEventListener('click', e => { e.stopPropagation(); showTip(m, i); });   // touch: tap a point
+    return c;
+  });
+  return { m, g, line, marks, hits, pts: [] };
+});
+
+// ---- legend ----
+const legend = METHODS.map((m, k) => {
+  const y = LEG.y + k * LEG.gap;
+  const g = el('g', { class: 'btn legend-item', role: 'button', tabindex: 0, 'aria-pressed': 'true',
+                      'aria-label': `${m.key}: show or hide` }, svg);
+  el('rect', { x: LEG.x - 8, y: y - 17, width: 196, height: 34, rx: 9, fill: 'transparent', class: 'bg-off' }, g);
+  el('rect', { x: LEG.x - 11, y: y - 20, width: 202, height: 40, rx: 11, fill: 'none', stroke: C.accent, 'stroke-width': 2, class: 'ring' }, g);
+  el('line', { x1: LEG.x, x2: LEG.x + 34, y1: y, y2: y, stroke: m.color, 'stroke-width': m.key === 'LinearPFN' ? 3.2 : 2 }, g);
+  const mk = drawMarker(g, m.marker, m.color); mk.setAttribute('transform', `translate(${LEG.x + 17} ${y})`);
+  const name = text(g, LEG.x + 46, y + 5.5, m.key, { class: 'sans', 'font-size': 16, fill: C.ink,
+                                                    'font-weight': m.key === 'LinearPFN' ? 700 : 400 });
+  const toggle = e => {
+    e.preventDefault();
+    state.hidden.has(m.key) ? state.hidden.delete(m.key) : state.hidden.add(m.key);
+    g.setAttribute('aria-pressed', !state.hidden.has(m.key));
+    applyEmphasis();
+  };
+  g.addEventListener('click', toggle);
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') toggle(e); });
+  g.addEventListener('mouseenter', () => { state.focus = m.key; applyEmphasis(); });
+  g.addEventListener('mouseleave', () => { state.focus = null; applyEmphasis(); });
+  g.addEventListener('focus', () => { state.focus = m.key; applyEmphasis(); });
+  g.addEventListener('blur', () => { state.focus = null; applyEmphasis(); });
+  return { m, g, name };
+});
+text(svg, LEG.x - 4, LEG.y - 34, 'hover to compare, click to hide', { class: 'sans', 'font-size': 12, fill: C.faint });
+
+// ---- tooltip ----
+const tip = el('g', { 'pointer-events': 'none', opacity: 0 }, svg);
+const tipBox = el('rect', { rx: 8, fill: '#ffffff', stroke: '#C5CAD1', 'stroke-width': 1.2, filter: 'url(#lift)' }, tip);
+const tipName = text(tip, 0, 0, '', { class: 'sans', 'font-size': 14, 'font-weight': 700 });
+const tipVal = text(tip, 0, 0, '', { class: 'sans', 'font-size': 14, fill: C.text });
+{
+  const defs = el('defs');
+  svg.insertBefore(defs, svg.firstChild);
+  const f = el('filter', { id: 'lift', x: '-20%', y: '-30%', width: '140%', height: '170%' }, defs);
+  el('feDropShadow', { dx: 0, dy: 2, stdDeviation: 3, 'flood-color': '#000', 'flood-opacity': 0.12 }, f);
+}
+
+/* =====================================================================
+   5. SCALES AND DRAWING
+   ===================================================================== */
+const xAt = (i, n) => lerp(PLOT.x0 + PADX, PLOT.x1 - PADX, n === 1 ? 0.5 : i / (n - 1));
+const yAt = (v, dom) => lerp(PLOT.y1, PLOT.y0, (v - dom[0]) / (dom[1] - dom[0]));
+/* value of a polyline (values at evenly spaced categories) at fraction f in [0, 1] */
+const sampleAt = (vals, f) => { const s = f * (vals.length - 1), i = Math.min(vals.length - 2, Math.floor(s));
+                                return lerp(vals[i], vals[i + 1], s - i); };
+/* pixel polyline of K samples for one method in one view */
+function samples(view, key) {
+  const vals = DATA[view.metric][view.slice][key], dom = METRICS[view.metric].domain;
+  return Array.from({ length: K }, (_, j) => { const f = j / (K - 1);
+    return [lerp(PLOT.x0 + PADX, PLOT.x1 - PADX, f), yAt(sampleAt(vals, f), dom)]; });
+}
+const ticksOf = m => { const { domain: [a, b], step } = METRICS[m], out = [];
+                       for (let v = a; v <= b + 1e-9; v += step) out.push(+v.toFixed(4)); return out; };
+
+let from = null, to = null, t0 = 0, raf = 0;
+let gridFrom = null, gridTo = null, xtFrom = null, xtTo = null;
+
+function buildYTicks(metric) {
+  const g = el('g', {}, gGrid);
+  const digits = METRICS[metric].step < 0.1 ? 2 : 1;
+  ticksOf(metric).forEach(v => {
+    const tg = el('g', {}, g); tg.dataset.v = v;
+    el('line', { x1: PLOT.x0, x2: PLOT.x1, y1: 0, y2: 0, stroke: C.grid, 'stroke-width': 1 }, tg);
+    text(tg, PLOT.x0 - 10, 5, fmt(v, digits), { class: 'sans', 'font-size': 13, fill: C.muted, 'text-anchor': 'end' });
+  });
+  return g;
+}
+function buildXTicks(slice) {
+  const g = el('g', {}, gGrid), xs = DATA.f1[slice].x;
+  xs.forEach((s, i) => {
+    text(g, xAt(i, xs.length), PLOT.y1 + 24, s.replace('-', '–'), { class: 'sans', 'font-size': 13, fill: C.muted, 'text-anchor': 'middle' });
+    el('line', { x1: xAt(i, xs.length), x2: xAt(i, xs.length), y1: PLOT.y1, y2: PLOT.y1 + 5, stroke: '#C5CAD1', 'stroke-width': 1.2 }, g);
+  });
+  return g;
+}
+function placeYTicks(g, dom, opacity) {
+  g.setAttribute('opacity', opacity);
+  for (const tg of g.children) {
+    const y = yAt(+tg.dataset.v, dom);
+    tg.setAttribute('transform', `translate(0 ${y})`);
+    tg.setAttribute('visibility', y < PLOT.y0 - 2 || y > PLOT.y1 + 2 ? 'hidden' : 'visible');
+  }
+}
+
+function draw(p) {
+  const e = easeInOut(p);
+  const dom = from && from.metric !== to.metric
+    ? [lerp(METRICS[from.metric].domain[0], METRICS[to.metric].domain[0], e), lerp(METRICS[from.metric].domain[1], METRICS[to.metric].domain[1], e)]
+    : METRICS[to.metric].domain;
+  // old labels fade out in the first half, new ones fade in during the second, so they never overlap
+  const out = clamp(1 - 2 * e), inn = clamp(2 * e - 1);
+  if (gridFrom) placeYTicks(gridFrom, dom, out);
+  placeYTicks(gridTo, dom, gridFrom ? inn : 1);
+  if (xtFrom) xtFrom.setAttribute('opacity', out);
+  xtTo.setAttribute('opacity', xtFrom ? inn : 1);
+  const n = DATA[to.metric][to.slice].x.length;
+  series.forEach(s => {
+    const B = samples(to, s.m.key), A = from ? samples(from, s.m.key) : B;
+    const pts = B.map((b, j) => [b[0], lerp(A[j][1], b[1], e)]);
+    s.line.setAttribute('d', 'M ' + pts.map(q => `${q[0].toFixed(2)} ${q[1].toFixed(2)}`).join(' L '));
+    const vals = DATA[to.metric][to.slice][s.m.key];
+    s.pts = vals.map((v, i) => {
+      const f = n === 1 ? 0.5 : i / (n - 1), j = Math.round(f * (K - 1));
+      return [pts[j][0], pts[j][1], v];
+    });
+    s.marks.forEach((mk, i) => {
+      const on = i < n;
+      mk.setAttribute('visibility', on ? 'visible' : 'hidden');
+      s.hits[i].setAttribute('visibility', on ? 'visible' : 'hidden');
+      if (!on) return;
+      mk.setAttribute('transform', `translate(${s.pts[i][0]} ${s.pts[i][1]})`);
+      s.hits[i].setAttribute('cx', s.pts[i][0]); s.hits[i].setAttribute('cy', s.pts[i][1]);
+    });
+  });
+}
+
+function setView(metric, slice) {
+  if (to && metric === to.metric && slice === to.slice) return;
+  cancelAnimationFrame(raf);
+  if (to) draw(1);                                   // finish a running transition first
+  hideTip();
+  from = to; to = { metric, slice };
+  state.metric = metric; state.slice = slice;
+  // axes for the new view
+  if (gridFrom) gridFrom.remove();
+  if (xtFrom) xtFrom.remove();
+  if (from && from.metric !== metric) { gridFrom = gridTo; gridTo = buildYTicks(metric); } else { gridFrom = null; if (!gridTo) gridTo = buildYTicks(metric); }
+  if (from && from.slice !== slice) { xtFrom = xtTo; xtTo = buildXTicks(slice); } else { xtFrom = null; if (!xtTo) xtTo = buildXTicks(slice); }
+  updateLabels();
+  for (const [k, b] of Object.entries(tabs)) b.set(k === metric);
+  for (const [k, b] of Object.entries(chips)) b.set(k === slice);
+  if (!from || DUR === 0) { from = null; draw(1); return; }
+  t0 = performance.now();
+  const step = now => {
+    const p = clamp((now - t0) / DUR);
+    draw(p);
+    if (p < 1) raf = requestAnimationFrame(step);
+    else { if (gridFrom) { gridFrom.remove(); gridFrom = null; } if (xtFrom) { xtFrom.remove(); xtFrom = null; } from = null; }
+  };
+  raf = requestAnimationFrame(step);
+}
+
+function updateLabels() {
+  const m = METRICS[state.metric], s = SLICES[state.slice];
+  subtitle.textContent = `${m.tab}: ${m.axis}, by ${s.title}`;
+  yLabel.textContent = m.axis;
+  xLabel.textContent = '';
+  mathParts(xLabel, s.axis, 20);
+  // hint: arrow up for "higher is better", down for "lower is better"
+  const up = m.better === 'higher';
+  hintText.textContent = `${m.better} is better`;
+  const tx = tabsRight + 14;
+  hintText.setAttribute('x', tx + 18);
+  hintArrow.setAttribute('d', up ? `M ${tx + 6} 32 L ${tx + 12} 41 L ${tx + 8.2} 41 L ${tx + 8.2} 47 L ${tx + 3.8} 47 L ${tx + 3.8} 41 L ${tx} 41 Z`
+                                 : `M ${tx + 6} 48 L ${tx + 12} 39 L ${tx + 8.2} 39 L ${tx + 8.2} 33 L ${tx + 3.8} 33 L ${tx + 3.8} 39 L ${tx} 39 Z`);
+  hintArrow.setAttribute('fill', up ? C.good : C.bad); hintText.setAttribute('fill', up ? C.good : C.bad);
+}
+
+/* =====================================================================
+   6. EMPHASIS AND TOOLTIP
+   ===================================================================== */
+function applyEmphasis() {
+  series.forEach(s => {
+    const hidden = state.hidden.has(s.m.key);
+    const dim = state.focus && state.focus !== s.m.key;
+    s.g.style.opacity = hidden ? 0 : dim ? 0.12 : 1;
+    s.hits.forEach(h => h.style.display = hidden ? 'none' : '');
+    if (state.focus === s.m.key && !hidden) gPlot.appendChild(s.g);           // bring to front
+  });
+  if (!state.focus) gPlot.appendChild(series[series.length - 1].g);         // LinearPFN back on top
+  legend.forEach(l => {
+    const hidden = state.hidden.has(l.m.key);
+    l.g.style.opacity = hidden ? 0.35 : state.focus && state.focus !== l.m.key ? 0.5 : 1;
+    l.name.setAttribute('text-decoration', hidden ? 'line-through' : 'none');
+  });
+}
+function showTip(m, i) {
+  const s = series.find(q => q.m === m);
+  if (!s.pts[i] || state.hidden.has(m.key)) return;
+  const [x, y, v] = s.pts[i];
+  const xs = DATA[state.metric][state.slice].x[i].replace('-', '–');
+  const symbol = { p: 'p = ', n: 'n = ', density: 'density ', signal: 'R² = ' }[state.slice];
+  tipName.textContent = m.key; tipName.setAttribute('fill', m.color === '#1d1d1f' ? C.ink : m.color);
+  tipVal.textContent = `${METRICS[state.metric].short} ${fmt(v, METRICS[state.metric].digits)}\u00a0\u00a0·\u00a0\u00a0${symbol}${xs}`;
+  const w = Math.max(tipName.getComputedTextLength(), tipVal.getComputedTextLength()) + 24;
+  const bx = clamp(x - w / 2, 8, W - w - 8), by = y - 72 < PLOT.y0 - 40 ? y + 16 : y - 66;
+  tipBox.setAttribute('x', bx); tipBox.setAttribute('y', by); tipBox.setAttribute('width', w); tipBox.setAttribute('height', 50);
+  tipName.setAttribute('x', bx + 12); tipName.setAttribute('y', by + 21);
+  tipVal.setAttribute('x', bx + 12); tipVal.setAttribute('y', by + 40);
+  tip.setAttribute('opacity', 1);
+  state.focus = m.key; applyEmphasis();
+}
+function hideTip() { tip.setAttribute('opacity', 0); if (state.focus && !legend.some(l => l.g === document.activeElement)) { state.focus = null; applyEmphasis(); } }
+
+/* =====================================================================
+   7. START
+   ===================================================================== */
+svg.addEventListener('click', hideTip);                 // touch: tap elsewhere to close the tooltip
+setView(state.metric, state.slice);
+applyEmphasis();
+})();
+</script>
+</body>
+</html>
