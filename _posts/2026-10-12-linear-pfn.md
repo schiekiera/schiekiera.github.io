@@ -104,15 +104,6 @@ With up to 5 predictors there are at most 1,450 models, few enough to compute th
 
 The main benchmark combines real predictor matrices with outcomes drawn from the prior, so the true active set is known. Datasets are stratified over a grid of density and R² so that sparse and dense active sets, and weak and strong signal, are represented equally.
 
-| Method        | AUC/ds   | F1/ds    | Coef. RMSE | Fit (s, 1 CPU thread) |
-| ------------- | -------- | -------- | ---------- | --------------------- |
-| **LinearPFN** | **0.96** | **0.77** | 0.041      | 7.40                  |
-| hierNet       | 0.92     | 0.53     | 0.042      | 25.45                 |
-| glinternet    | 0.79     | 0.57     | 0.044      | 4.39                  |
-| SuSiE         | 0.85     | 0.66     | 0.051      | 0.16                  |
-| lasso         | 0.82     | 0.48     | 0.049      | 0.14                  |
-| stability     | 0.82     | 0.55     | 0.068      | 0.36                  |
-
 LinearPFN is ahead in selection in every slice of the data. Against SuSiE, the closest baseline, the paired F1 difference per dataset is +0.118 (95% bootstrap interval [+0.114, +0.122]). The lasso, glinternet and hierNet tend to select many inactive effects, while SuSiE and stability selection miss more active ones. In coefficient error, LinearPFN matches the best baseline (hierNet) rather than beating it.
 
 <div class="figure-container">
