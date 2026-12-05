@@ -5,9 +5,29 @@
   {% if site.enable_publication_thumbnails %}
     <div class="col-sm-3 {% if entry.preview %}preview{% else %}abbr{% endif %}">
       {% if entry.preview %}
-        {% if entry.preview contains '.svg' %}
-          <!-- Animated SVG thumbnail: an <iframe>, not <img>. Safari only partly repaints CSS animations
-               inside an SVG shown via <img> when it is scaled down (and the CSP blocks <object>). -->
+        {% if entry.preview contains '_anim.svg' %}
+          <!--
+            Hover-to-play thumbnail: the still frame (<name>_still.svg) is shown by default; the animated
+            SVG is only loaded into the <iframe> while the pointer is over the entry (see
+            assets/js/preview_hover.js), and unloaded again when it leaves.
+          -->
+          {% assign still_preview = entry.preview | replace: '_anim.svg', '_still.svg' %}
+          <div class="preview preview-swap z-depth-1 rounded">
+            <img class="preview-swap__still" src="{{ still_preview }}" alt="" loading="lazy">
+            <iframe
+              class="preview-swap__anim"
+              data-src="{{ entry.preview }}"
+              title="Animated thumbnail"
+              aria-hidden="true"
+              tabindex="-1"
+              scrolling="no"
+            ></iframe>
+          </div>
+        {% elsif entry.preview contains '.svg' %}
+          <!--
+            Animated SVG thumbnail: an <iframe>, not <img>. Safari only partly repaints CSS animations
+            inside an SVG shown via <img> when it is scaled down (and the CSP blocks <object>).
+          -->
           <iframe
             class="preview preview-anim z-depth-1 rounded"
             src="{{ entry.preview }}"

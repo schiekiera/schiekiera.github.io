@@ -2083,6 +2083,43 @@ html[data-theme="dark"] {
     pointer-events: none;
   }
 
+  // Hover-to-play thumbnails (see _layouts/bib.liquid and assets/js/preview_hover.js): the still frame
+  // fills the box, the animated <iframe> lies on top of it and fades in while the entry is hovered.
+  .preview-swap {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 300px;
+    aspect-ratio: 5 / 6;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .preview-swap__still,
+  .preview-swap__anim {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .preview-swap__still {
+    object-fit: contain;
+  }
+
+  .preview-swap__anim {
+    background: #fff;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+
+  .preview-swap.is-playing .preview-swap__anim {
+    opacity: 1;
+  }
+
   .periodical {
     color: var(--global-text-color-light);
   }
@@ -2194,6 +2231,14 @@ html[data-theme="dark"] {
       border-radius: 8px;
     }
 
+    .preview-swap {
+      width: auto;
+      max-width: 100%;
+      height: 100%;
+      box-shadow: none !important; // MDB's .z-depth-1 shadow is !important
+      border-radius: 8px;
+    }
+
     > .row > [id] {
       padding: 1.1rem 1.25rem 1.25rem;
     }
@@ -2239,7 +2284,8 @@ html[data-theme="dark"] {
   }
 }
 
-html[data-theme="dark"] .publications ol.bibliography li iframe.preview-anim {
+html[data-theme="dark"] .publications ol.bibliography li iframe.preview-anim,
+html[data-theme="dark"] .publications ol.bibliography li .preview-swap {
   @media (max-width: 575.98px) {
     box-shadow: 0 0 0 1px var(--global-divider-color) !important;
   }
