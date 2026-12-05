@@ -31,7 +31,6 @@ Spike-and-slab regression is the standard Bayesian answer. Each coefficient is e
 
 <div class="figure-container">
   <iframe class="anim-figure" src="/assets/html/blog/linear_pfn/pretraining_loop.html" style="--ar: 1040 / 664" loading="lazy" title="Animated figure: pretraining LinearPFN on draws from the prior"></iframe>
-  <span class="figure-caption">Pretraining. Each draw from the spike-and-slab prior fixes an active set and coefficients for one synthetic dataset, and the loss compares the network's output with that known answer. Repeated over 2.4 million synthetic datasets.</span>
 </div>
 
 ## Contributions
@@ -65,7 +64,6 @@ The predictor matrix is built to resemble the tables social scientists actually 
 
 <div class="figure-container">
   <iframe class="anim-figure" src="/assets/html/blog/linear_pfn/predictor_prior_loop.html" style="--ar: 1040 / 576" loading="lazy" title="Animated figure: the predictor prior"></iframe>
-  <span class="figure-caption">Predictor prior. The generic block is generated jointly from a random correlation matrix, and the factor block loads on latent factors. The two blocks are merged and the column order is shuffled. A Gaussian copula then maps each column to its marginal, either unchanged (Gaussian) or transformed to a Likert, binary, count or skewed family.</span>
 </div>
 
 ## Architecture
@@ -74,7 +72,6 @@ LinearPFN is built on nanoTabPFN, a lightweight implementation of TabPFN. Each c
 
 <div class="figure-container">
   <iframe class="anim-figure" src="/assets/html/blog/linear_pfn/forward_pass_loop.html" style="--ar: 1040 / 540" loading="lazy" title="Animated figure: one forward pass through LinearPFN"></iframe>
-  <span class="figure-caption">One forward pass. Every cell is a token. In each of the 8 layers, each cell first attends to the other cells in its row, then to the other cells in its column, and an MLP then updates each cell on its own. The context rows are pooled for the selection and coefficient heads; the query row goes to the regression head unpooled.</span>
 </div>
 
 Three heads read the final representation in the same forward pass:
@@ -98,7 +95,7 @@ Three heads read the final representation in the same forward pass:
 
 ### Fidelity to the exact posterior
 
-With up to 5 predictors there are at most 1,450 models, few enough to compute the exact posterior by enumeration. On held-out prior draws, LinearPFN meets all six validation criteria fixed before training: its AUC of the PIPs is within 0.003 of the exact posterior, and its posterior-mean coefficients correlate with the exact ones at r = 0.993. On real tables with their actual outcomes, where no ground truth exists, its PIPs correlate with those of an MCMC sampler targeting the same posterior at r = 0.972, and the two select identical models on 5 of 7 tables.
+With up to 5 predictors there are at most 1,450 models, few enough to compute the exact posterior by enumeration. On held-out prior draws, LinearPFN meets all six validation criteria fixed before training: its AUC of the PIPs is within 0.003 of the exact posterior, and its posterior-mean coefficients correlate with the exact ones at r = 0.993.
 
 ### Real predictor matrices, outcomes from the prior
 
@@ -108,7 +105,6 @@ LinearPFN is ahead in selection in every slice of the data. Against SuSiE, the c
 
 <div class="figure-container">
   <iframe class="anim-figure" src="/assets/html/blog/linear_pfn/benchmark_explorer.html" style="--ar: 1040 / 620" loading="lazy" title="Interactive benchmark results sliced by predictors, rows, density and signal"></iframe>
-  <span class="figure-caption">Benchmark on 383 real predictor matrices, 10,000 datasets with outcomes drawn from the prior. Pick a metric (selection: F1 per dataset at each method's own selection rule; ranking: AUC per dataset; estimation: coefficient RMSE over every candidate effect) and slice the same datasets by the number of predictors, the number of rows, the density or the R². Hover a method to compare it, click to hide it.</span>
 </div>
 
 ### Outcomes outside the prior

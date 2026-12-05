@@ -149,3 +149,12 @@
   link: https://www.linkedin.com/posts/sscai_artificialintelligence-ai-mathematics-activity-7506651176797474816-uX2u
   location: Speinshart Scientific Center for AI and SuperTech, Speinshart, DE
   speaker: "Louis Schiekiera"
+
+- date: 2026-12-04
+  venue: Computational Psycholinguistics Meeting 2026 (CPL 2026)
+  description: "Recovering a Language Model's Internal Semantic Geometry from Word-Association Behavior"
+  presentation_type: talk
+  slides: /assets/pdf/talks/presentation_CPL_2026.pdf
+  link: https://cpl2026.sites.uu.nl
+  location: Utrecht, NL
+  speaker: "Louis Schiekiera"
