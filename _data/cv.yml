@@ -1,41 +1,51 @@
 - title: Experience
   type: time_table
   contents:
-    - title: Research Assistant
-      institution: Computational Modeling Group, Institute for Psychology, Humboldt-Universität zu Berlin
+    - title: Research Associate
+      institution: Computational Modeling Lab, Institute for Psychology, Humboldt-Universität zu Berlin
       institution_url: https://www.psychologie.hu-berlin.de/en/staff/1696407
       year: 2024 - now
+      description:
+        - "How humans and large language models represent word meaning, using behavioral and interpretability techniques"
 
-    - title: Research Assistant
+    - title: Visiting Researcher
+      institution: Deep Learning Group (iol.LEARN), Interactive Optimization and Learning Lab, Zuse Institute Berlin
+      institution_url: https://iol.zib.de
+      year: 2026
+      description:
+        - "Tabular foundation models; mechanistic interpretability"
+
+    - title: Research Associate
       institution: Division of Clinical Psychological Intervention, Freie Universität Berlin
       institution_url: https://www.ewi-psy.fu-berlin.de/en/psychologie/arbeitsbereiche/klinisch_psychologische_intervention/mitarbeiter/lschiekiera/index.html
       year: 2023 - 2024
+      description:
+        - "Experimental and computational work at the intersection of metascience, NLP, and clinical psychology"
 
     - title: Student Research Assistant
       institution: Division of Clinical Psychological Intervention, Freie Universität Berlin
       institution_url: https://www.ewi-psy.fu-berlin.de/en/psychologie/arbeitsbereiche/klinisch_psychologische_intervention/mitarbeiter/lschiekiera/index.html
       year: 2021 - 2023
+      description:
+        - "Same research line as above, as a student position during my MSc studies"
 
     - title: Student Research Assistant
       institution: Institute for Medical Psychology and Institute for Medical Sociology, University Medical Center Hamburg-Eppendorf
       institution_url: https://www.uke.de/english/departments-institutes/institutes/medical-psychology/index.html
       year: 2018 - 2021
-
-    - title: Student Research Assistant
-      institution: Department of General Sociology and Theory of Modern Societies, Technical University of Berlin
-      institution_url: https://www.tu.berlin/en/as
-      year: 2018 - 2019
+      description:
+        - "Statistical modeling of oncological data and behavioral experiments on social biases in physicians"
 
 - title: Education
   type: time_table
   contents:
     - title: PhD Psychology
-      institution: Freie Universität Berlin, Berlin, Germany
-      institution_url: https://www.ewi-psy.fu-berlin.de/en/psychologie/arbeitsbereiche/klinisch_psychologische_intervention/mitarbeiter/lschiekiera/index.html
-      year: 2024 - now
+      institution: Humboldt-Universität zu Berlin, Berlin, Germany
+      institution_url: https://www.psychologie.hu-berlin.de/en/staff/1696407
+      year: 2023 - now
       description:
-        - "Thesis: Understanding Publication Bias Using Large Language Models and Behavioral Methods"
-        - "Advisors: Dr. Helen Niemeyer & Prof. Christine Knaevelsrud"
+        - "Thesis: Psychology for Machines, Machines for Psychology: Methods at the Intersection of Cognitive Psychology and Machine Learning"
+        - "Advisors: Prof. Dr. Fritz Günther & Prof. Dr. Rasha Abdel Rahman"
 
     - title: MSc Psychology
       institution: University of Potsdam, Potsdam, Germany
@@ -60,7 +70,6 @@
       description:
         - "Thesis: Medicalization of homelessness? On the discursive construction of the connection between traumatic brain injury and homelessness"
         - "Advisors: Dr. René Tuma & Prof. Jan-Peter Voß"
-        - "Minor: Human Factors Engineering"
 
 # The sections below render straight from _bibliography/papers.bib,
 # _data/talks.yml and _data/teaching.yml, so there is nothing to keep in sync

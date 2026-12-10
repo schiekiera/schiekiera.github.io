@@ -6,7 +6,7 @@ layout: cv-print
 permalink: /cv/print/
 title: cv (print)
 sitemap: false
-position: Researcher, Computational Modeling Lab, Humboldt-Universität zu Berlin · PhD candidate, Freie Universität Berlin
+position: Researcher, Computational Modeling Lab & PhD candidate, Humboldt-Universität zu Berlin
 contact:
   - label: louis.schiekiera@hu-berlin.de
     url: mailto:louis.schiekiera@hu-berlin.de

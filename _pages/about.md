@@ -23,7 +23,7 @@ social: true # includes social icons at the bottom of the page
   </li>
     <li class="bio-facts__row">
     <span class="bio-facts__icon"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></span>
-    <span class="bio-facts__text"><strong>Education:</strong> Third-year PhD candidate, <a href="https://www.ewi-psy.fu-berlin.de/en/psychologie/arbeitsbereiche/klinisch_psychologische_intervention/mitarbeiter/lschiekiera/index.html">FU Berlin</a></span>
+    <span class="bio-facts__text"><strong>Education:</strong> Fourth-year PhD candidate, <a href="https://www.psychologie.hu-berlin.de/en/staff/1696407">HU Berlin</a></span>
   </li>
   <li class="bio-facts__row">
     <span class="bio-facts__icon"><i class="fa-solid fa-user-tie" aria-hidden="true"></i></span>

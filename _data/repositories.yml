@@ -1,3 +1,9 @@
 github_repos:
   - schiekiera/NegativeResultDetector
-  - schiekiera/ShootingBias
+  - schiekiera/LinearPFN
+
+datasets:
+  - name: llm-association-geometry
+    url: https://huggingface.co/datasets/schiekiera/llm-association-geometry
+  - name: Harmonized Picture-Word Interference Dataset
+    url: https://osf.io/2b3sx/overview
