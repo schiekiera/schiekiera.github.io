@@ -41,6 +41,6 @@ social: true # includes social icons at the bottom of the page
   </li>
   <li class="bio-facts__row">
     <span class="bio-facts__icon"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span>
-    <span class="bio-facts__text"><strong>Mail:</strong> <a class="bio-facts__email" href="mailto:louis.schiekiera@hu-berlin.de">louis.schiekiera <span class="bio-facts__at">[at]</span> hu-berlin.de</a></span>
+    <span class="bio-facts__text"><strong>Mail:</strong> <a class="bio-facts__email" href="mailto:{{ 'louis.schiekiera@hu-berlin.de' | encode_email }}">louis.schiekiera <span class="bio-facts__at">[at]</span> hu-berlin.de</a></span>
   </li>
 </ul>

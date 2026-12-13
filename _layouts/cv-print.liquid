@@ -191,7 +191,12 @@
         {% if page.contact %}
           <p class="cv-head__contact">
             {%- for item in page.contact -%}
-              <a href="{{ item.url }}">{{ item.label }}</a>
+              {%- if item.url contains 'mailto:' -%}
+                {%- assign address = item.url | remove_first: 'mailto:' -%}
+                <a href="mailto:{{ address | encode_email }}">{{ item.label | html_encode_email }}</a>
+              {%- else -%}
+                <a href="{{ item.url }}">{{ item.label }}</a>
+              {%- endif -%}
               {%- unless forloop.last -%}
                 <span class="cv-head__sep">·</span>
               {%- endunless -%}
