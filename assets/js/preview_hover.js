@@ -1,4 +1,5 @@
-// Hover-to-play publication thumbnails (`.preview-swap`, see _layouts/bib.liquid).
+// Hover-to-play thumbnails (`.preview-swap`): publications (see _layouts/bib.liquid) and the post cards
+// on the blog page (see _includes/anim_thumb.liquid).
 //
 // Each entry shows the still frame of its thumbnail. While the pointer is over the entry (the whole
 // card, not just the image) or keyboard focus is inside it, the animated SVG is loaded into the
@@ -10,7 +11,7 @@
 (function () {
   "use strict";
 
-  var ENTRY = ".publications ol.bibliography li";
+  var ENTRY = ".publications ol.bibliography li, .blog-index .post-card, .blog-index .featured-card";
   var FADE_MS = 250;
 
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");

@@ -813,6 +813,50 @@ iframe.anim-thumb {
   padding: 0.75rem;
 }
 
+// Hover-to-play post thumbnails (see _includes/anim_thumb.liquid and assets/js/preview_hover.js): the still
+// frame fills the box and the animated <iframe> lies on top. The SVGs have no background, so the still frame
+// fades out while the animation fades in, rather than being covered. The selectors outrank the card rules
+// for `img` (padding, `object-fit: cover`), so the still frame sits exactly where the animation will.
+.anim-thumb.preview-swap {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+  > img.preview-swap__still,
+  > iframe.preview-swap__anim {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    transition: opacity 0.25s ease;
+  }
+
+  > img.preview-swap__still {
+    object-fit: contain;
+  }
+
+  > iframe.preview-swap__anim {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &.is-playing {
+    > img.preview-swap__still {
+      opacity: 0;
+    }
+
+    > iframe.preview-swap__anim {
+      opacity: 1;
+    }
+  }
+}
+
 @media (max-width: 640px) {
   .recent-section .post-card-thumb.post-card-thumb--anim {
     height: 220px;
@@ -2624,103 +2668,32 @@ html[data-theme="dark"] .news-item a.news-icon--link {
 }
 
 /*------------------------------------------------------------------------------
-  TLDR button: second after PDF, a tinted pill with a green-to-gold border and a
-  gold bolt. On hover a light sheen sweeps across and the bolt gives a zap.
+  TLDR button: second after PDF, a lightly tinted pill in the theme colour, with
+  the feather that marks blog posts elsewhere on the site.
 ------------------------------------------------------------------------------*/
 
 .publications ol.bibliography li .links a.btn.btn-tldr {
-  position: relative;
-  overflow: hidden;
   font-weight: 600;
   color: var(--global-theme-color);
-  border: 1px solid transparent;
-  background:
-    linear-gradient(rgba(53, 148, 105, 0.09), rgba(53, 148, 105, 0.09)) padding-box,
-    linear-gradient(var(--global-card-bg-color), var(--global-card-bg-color)) padding-box,
-    linear-gradient(115deg, #359469 15%, #e3a008 85%) border-box;
-
-  i {
-    color: #e3a008;
-  }
-
-  // the sheen: parked left of the pill, swept across on hover
-  &::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 45%;
-    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.8), transparent);
-    transform: translateX(-130%) skewX(-20deg);
-    pointer-events: none;
-  }
+  background: rgba(53, 148, 105, 0.09);
+  border-color: rgba(53, 148, 105, 0.45);
 
   &:hover,
   &:focus-visible {
     color: var(--global-theme-color);
-    border-color: transparent; // keep the gradient border (the other buttons turn green here)
-    background:
-      linear-gradient(rgba(53, 148, 105, 0.16), rgba(53, 148, 105, 0.16)) padding-box,
-      linear-gradient(var(--global-card-bg-color), var(--global-card-bg-color)) padding-box,
-      linear-gradient(115deg, #359469 15%, #e3a008 85%) border-box;
-    box-shadow: 0 3px 10px -4px rgba(227, 160, 8, 0.55);
-
-    &::after {
-      animation: tldr-sheen 0.7s ease-in-out;
-    }
-
-    i {
-      animation: tldr-zap 0.5s ease;
-    }
+    background: rgba(53, 148, 105, 0.16);
+    border-color: var(--global-theme-color);
   }
 }
 
 html[data-theme="dark"] .publications ol.bibliography li .links a.btn.btn-tldr {
-  background:
-    linear-gradient(rgba(178, 148, 0, 0.14), rgba(178, 148, 0, 0.14)) padding-box,
-    linear-gradient(var(--global-card-bg-color), var(--global-card-bg-color)) padding-box,
-    linear-gradient(115deg, #b29400 15%, #4fbf8a 85%) border-box;
-
-  i {
-    color: #ffd43b;
-  }
-
-  &::after {
-    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.28), transparent);
-  }
+  background: rgba(178, 148, 0, 0.14);
+  border-color: rgba(178, 148, 0, 0.5);
 
   &:hover,
   &:focus-visible {
-    background:
-      linear-gradient(rgba(178, 148, 0, 0.22), rgba(178, 148, 0, 0.22)) padding-box,
-      linear-gradient(var(--global-card-bg-color), var(--global-card-bg-color)) padding-box,
-      linear-gradient(115deg, #b29400 15%, #4fbf8a 85%) border-box;
-    box-shadow: 0 3px 10px -4px rgba(255, 212, 59, 0.4);
-  }
-}
-
-@keyframes tldr-sheen {
-  from {
-    transform: translateX(-130%) skewX(-20deg);
-  }
-  to {
-    transform: translateX(330%) skewX(-20deg);
-  }
-}
-
-@keyframes tldr-zap {
-  0% {
-    transform: none;
-  }
-  35% {
-    transform: scale(1.35) rotate(-14deg);
-  }
-  65% {
-    transform: scale(0.95) rotate(8deg);
-  }
-  100% {
-    transform: none;
+    background: rgba(178, 148, 0, 0.22);
+    border-color: var(--global-theme-color);
   }
 }
 
@@ -2733,13 +2706,6 @@ html[data-theme="dark"] .publications ol.bibliography li .links a.btn.btn-tldr {
   .home-post-card--more,
   .anim-compare .anim-compare__panels .anim-compare__panel {
     animation: none;
-  }
-
-  .publications ol.bibliography li .links a.btn.btn-tldr:hover {
-    &::after,
-    i {
-      animation: none;
-    }
   }
 }
 
