@@ -21,34 +21,35 @@ related_posts: false
 
 ## Motivation
 
-In picture-word interference (PWI), speakers name a picture (a dog) while ignoring a distractor word (_RABBIT_). Related distractors usually slow naming down. The **Swinging Lexical Network (SLN)** model explains this through the _lexical cohort_ that target and distractor jointly activate (for dog-RABBIT, words like _cat_, _puppy_ or _hamster_): priming within the cohort speeds naming up, competition within it slows naming down.
+In picture-word interference (PWI), speakers name a picture (a dog) while ignoring a distractor word (_RABBIT_). Related distractors usually slow naming down. The **Swinging Lexical Network (SLN)** model explains this through the _lexical cohort_ that target and distractor jointly activate (for dog-RABBIT, words like _cat_, _hamster_ or _pet_): priming within the cohort speeds naming up, competition within it slows naming down.
 
 As a verbal theory, the SLN leaves one question open: **what counts as a competitor?** Any co-activated word, or only words whose activation stands out from the rest? Building the model computationally forced us to be explicit in our modelling choices.
 
 ## The model
 
-We let activation spread through a 30,000-word fastText network (separately for English and German), starting from the target and the distractor.
+We treat semantic memory as a network of 30,000 words (separately for English and German). Words are linked by the similarity of their fastText vectors: the more similar two words, the stronger the link. Activation starts at the target and the distractor and spreads along these links in steps. In each step, every word keeps a third of its activation and passes the rest on to the other words, in proportion to their similarity. To make this visible, the figures below use a toy lexicon of ten words. The model does the same over all 30,000.
+
+Formally, this spreading is a Markov chain. A transition matrix has one row per word, and each row says how that word's activation divides over the other words in one step. One step from the target and one from the distractor are simply their two rows. Averaging the two rows over all other words gives the **cohort** p₁: the words that target and distractor activate together. Its entropy H₁ is the **cohort concentration**. It is low when a few words absorb most of the activation and high when the activation is spread evenly.
 
 <div class="figure-container">
-  <iframe class="anim-figure" src="/assets/html/blog/csln/spreading_loop.html" style="--ar: 1040 / 660" loading="lazy" title="Animated figure: activation spreading from DOG and RABBIT through the semantic network"></iframe>
+  <iframe class="anim-figure" src="/assets/html/blog/csln/cohort_concentration_loop.html" style="--ar: 1040 / 580" loading="lazy" title="Animated figure: cohort concentration for DOG with RABBIT and with MATERIAL in a ten-word toy lexicon"></iframe>
 </div>
 
-From this process we derive two measures:
-
-<div class="project-grid cols-2">
-  <div class="project-card">
-    <h4 class="highlight-text">Cohort concentration</h4>
-    <p>The entropy of the joint activation after one spreading step. Low entropy: a few words absorb most of the activation. High entropy: activation is spread thinly over many words.</p>
-  </div>
-  <div class="project-card">
-    <h4 class="highlight-text">The swing</h4>
-    <p>How much the activation pattern still changes over later spreading steps, measured as the KL divergence from the network's stationary distribution.</p>
-  </div>
-</div>
+If spreading continues, activation travels further through the network until it settles in an **end state** π. The end state is the same for every word pair, because it only reflects how well connected each word is. **The swing**, KL(p₁ ‖ π), measures how far the cohort still is from that end state: how much the activation pattern still changes after the first step.
 
 <div class="figure-container">
-  <iframe class="anim-figure" src="/assets/html/blog/csln/cohort_concentration_loop.html" style="--ar: 1040 / 578" loading="lazy" title="Animated figure: cohort concentration for DOG with MATERIAL and with RABBIT"></iframe>
+  <iframe class="anim-figure" src="/assets/html/blog/csln/spreading_loop.html" style="--ar: 1040 / 654" loading="lazy" title="Animated figure: activation spreading from DOG and RABBIT through a ten-word toy network, step by step"></iframe>
 </div>
+
+Here are the terms again, with the labels the figures use:
+
+| In the text              | In the figures     | What it is                                                              |
+| ------------------------ | ------------------ | ----------------------------------------------------------------------- |
+| target, distractor       | t, d (DOG, RABBIT) | the picture name and the distractor word                                |
+| the cohort               | p₁                 | where the activation of both words lands after one step                 |
+| **cohort concentration** | H₁, entropy        | how unevenly that activation is spread: low means a few words stand out |
+| end state                | π, k → ∞           | where activation settles after many steps, the same for every pair      |
+| **the swing**            | KL(p₁ ‖ π)         | how far the cohort still is from that end state                         |
 
 We tested these measures in a chain of six mixed-effects models, each adding one semantic construct (cosine similarity, neighborhood density, directional activation, cohort concentration, swing), on the [harmonized PWI dataset](/blog/2026/pwi-dataset/): 392,156 trials from 86 experiments.
 
@@ -70,7 +71,7 @@ We observed the following patterns for the remaining predictors:
 
 ## Takeaway
 
-In the SLN, semantic interference depends on how co-activation is _distributed_ across the cohort. We argue that a competitor is a word that stands out, not every word that receives some activation. You can step through the spreading dynamics yourself in the interactive visualization below ([full screen](/csln_visualization/)). All code, fitted models and derived data are on [OSF](https://doi.org/10.17605/OSF.IO/G6S87).
+In the SLN, semantic interference depends on how co-activation is _distributed_ across the cohort. We argue that a competitor is a word that stands out, not every word that receives some activation. The interactive visualization below runs the full 30,000-word model on real word pairs, so you can step through the spreading dynamics yourself ([full screen](/csln_visualization/)). All code, fitted models and derived data are on [OSF](https://doi.org/10.17605/OSF.IO/G6S87).
 
 <div class="figure-container">
   <iframe class="app-embed" src="/csln_visualization/" loading="lazy" title="Interactive visualization: spreading activation for target-distractor pairs"></iframe>
