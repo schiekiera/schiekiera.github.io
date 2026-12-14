@@ -110,9 +110,9 @@ const defined = {
       },
       {
         icon: "fa-solid fa-comments",
-        name: "Psycholinguistics",
+        name: "Cognitive Science",
         desc: "Lexical access and the geometry of semantic memory, studied with picture naming, free association, and forced-choice paradigms.",
-        url: "https://schiekiera.github.io/publications/?tag=psycholinguistics",
+        url: "https://schiekiera.github.io/publications/?tag=cognitive_science",
       },
       {
         icon: "fa-solid fa-flask",
