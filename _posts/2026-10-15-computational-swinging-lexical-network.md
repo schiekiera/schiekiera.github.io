@@ -21,13 +21,19 @@ related_posts: false
 
 ## Motivation
 
-In picture-word interference (PWI), speakers name a picture (a dog) while ignoring a distractor word (_CAT_). Related distractors usually slow naming down. The **Swinging Lexical Network (SLN)** model explains this through the _lexical cohort_ that target and distractor jointly activate (for dog-CAT, words like _mouse_, _horse_ or _pet_): priming within the cohort speeds naming up, competition within it slows naming down.
+In picture-word interference (PWI), speakers name a picture (a dog) while ignoring a distractor word (_RABBIT_). Related distractors usually slow naming down. The **Swinging Lexical Network (SLN)** model explains this through the _lexical cohort_ that target and distractor jointly activate (for dog-RABBIT, words like _cat_, _puppy_ or _hamster_): priming within the cohort speeds naming up, competition within it slows naming down.
 
 As a verbal theory, the SLN leaves one question open: **what counts as a competitor?** Any co-activated word, or only words whose activation stands out from the rest? Building the model computationally forced us to be explicit in our modelling choices.
 
 ## The model
 
-We let activation spread through a 30,000-word fastText network (separately for English and German), starting from the target and the distractor. From this process we derive two measures:
+We let activation spread through a 30,000-word fastText network (separately for English and German), starting from the target and the distractor.
+
+<div class="figure-container">
+  <iframe class="anim-figure" src="/assets/html/blog/csln/spreading_loop.html" style="--ar: 1040 / 660" loading="lazy" title="Animated figure: activation spreading from DOG and RABBIT through the semantic network"></iframe>
+</div>
+
+From this process we derive two measures:
 
 <div class="project-grid cols-2">
   <div class="project-card">
@@ -41,8 +47,7 @@ We let activation spread through a 30,000-word fastText network (separately for 
 </div>
 
 <div class="figure-container">
-  <img src="/assets/img/blog/csln/cohort_concentration.png" alt="High-entropy and low-entropy cohorts" data-zoomable>
-  <span class="figure-caption">Cohort concentration. The target and distractor rows of the one-step transition matrix are averaged over their neighbors, giving the joint-activation distribution. Its entropy is high when activation is spread evenly (left) and low when a few neighbors dominate (right).</span>
+  <iframe class="anim-figure" src="/assets/html/blog/csln/cohort_concentration_loop.html" style="--ar: 1040 / 578" loading="lazy" title="Animated figure: cohort concentration for DOG with MATERIAL and with RABBIT"></iframe>
 </div>
 
 We tested these measures in a chain of six mixed-effects models, each adding one semantic construct (cosine similarity, neighborhood density, directional activation, cohort concentration, swing), on the [harmonized PWI dataset](/blog/2026/pwi-dataset/): 392,156 trials from 86 experiments.
@@ -54,11 +59,10 @@ We tested these measures in a chain of six mixed-effects models, each adding one
 This decides the open question in favor of an **effective-competitor** reading. Total activation is fixed, so a flat distribution means that no word stands out: it marks the absence of competition, not a maximal cohort. Competitors are the words whose activation rises above that background.
 
 <div class="figure-container">
-  <img src="/assets/img/blog/csln/competitor_interpretations.png" alt="Effective- and nominal-competitor interpretations of cohort entropy" data-zoomable>
-  <span class="figure-caption">Two readings of cohort entropy. Under the effective-competitor interpretation (middle), only neighbors with activation above the near-uniform background compete, so a flat profile yields almost no competition. Under the nominal-competitor interpretation (bottom), every co-activated neighbor counts. The data support the effective-competitor reading.</span>
+  <iframe class="anim-figure" src="/assets/html/blog/csln/competitors_loop.html" style="--ar: 1040 / 676" loading="lazy" title="Animated figure: effective- and nominal-competitor readings of cohort entropy"></iframe>
 </div>
 
-The remaining predictors did less:
+We observed the following patterns for the remaining predictors:
 
 - **Cosine similarity** had no stable population effect once cohort concentration entered the model.
 - **Neighborhood density** of the target or distractor alone had no stable effect either: in PWI, what matters seems to be the cohort of the pair, not each word separately.
@@ -66,7 +70,11 @@ The remaining predictors did less:
 
 ## Takeaway
 
-In the SLN, semantic interference depends on how co-activation is _distributed_ across the cohort, and a competitor is a word that stands out, not every word that receives some activation. You can step through the spreading dynamics yourself in the [interactive visualization](/csln_visualization/). All code, fitted models and derived data are on [OSF](https://doi.org/10.17605/OSF.IO/G6S87).
+In the SLN, semantic interference depends on how co-activation is _distributed_ across the cohort. We argue that a competitor is a word that stands out, not every word that receives some activation. You can step through the spreading dynamics yourself in the interactive visualization below ([full screen](/csln_visualization/)). All code, fitted models and derived data are on [OSF](https://doi.org/10.17605/OSF.IO/G6S87).
+
+<div class="figure-container">
+  <iframe class="app-embed" src="/csln_visualization/" loading="lazy" title="Interactive visualization: spreading activation for target-distractor pairs"></iframe>
+</div>
 
 ## Citation
 

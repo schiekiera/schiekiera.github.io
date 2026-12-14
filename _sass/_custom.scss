@@ -529,6 +529,16 @@ d-article .figure-container {
   grid-column: page;
 }
 
+// Interactive apps embedded in a post (e.g. /csln_visualization/): fixed height, full width.
+.figure-container .app-embed {
+  display: block;
+  width: 100%;
+  height: min(640px, 85vh);
+  border: 1px solid var(--global-divider-color);
+  border-radius: 8px;
+  background: #fff;
+}
+
 /*------------------------------------------------------------------------------
   Polish pass — homepage hero, section dividers, publication cards, hovers.
 ------------------------------------------------------------------------------*/
