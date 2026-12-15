@@ -35,10 +35,10 @@ Formally, this spreading is a Markov chain. A transition matrix has one row per 
   <iframe class="anim-figure" src="/assets/html/blog/csln/cohort_concentration_loop.html" style="--ar: 1040 / 580" loading="lazy" title="Animated figure: cohort concentration for DOG with RABBIT and with MATERIAL in a ten-word toy lexicon"></iframe>
 </div>
 
-If spreading continues, activation travels further through the network until it settles in an **end state** π. The end state is the same for every word pair, because it only reflects how well connected each word is. **The swing**, KL(p₁ ‖ π), measures how far the cohort still is from that end state: how much the activation pattern still changes after the first step.
+If spreading continues, activation travels further through the network until it settles in an **end state** π. The end state is the same for every word pair, because it only reflects how well connected each word is. **The swing**, KL(p₁ ‖ π), measures how far the cohort still is from that end state: how much the activation pattern still changes after the first step. The switch in the top left of the figure swaps _RABBIT_ for _MATERIAL_: that cohort is spread out from the first step, so its swing is small.
 
 <div class="figure-container">
-  <iframe class="anim-figure" src="/assets/html/blog/csln/spreading_loop.html" style="--ar: 1040 / 654" loading="lazy" title="Animated figure: activation spreading from DOG and RABBIT through a ten-word toy network, step by step"></iframe>
+  <iframe class="anim-figure" src="/assets/html/blog/csln/spreading_loop.html" style="--ar: 1040 / 654" loading="lazy" title="Animated figure: activation spreading from DOG and RABBIT (or MATERIAL) through a ten-word toy network, step by step"></iframe>
 </div>
 
 Here are the terms again, with the labels the figures use:
@@ -47,9 +47,9 @@ Here are the terms again, with the labels the figures use:
 | ------------------------ | ------------------ | ----------------------------------------------------------------------- |
 | target, distractor       | t, d (DOG, RABBIT) | the picture name and the distractor word                                |
 | the cohort               | p₁                 | where the activation of both words lands after one step                 |
-| **cohort concentration** | H₁, entropy        | how unevenly that activation is spread: low means a few words stand out |
+| cohort concentration | H₁, entropy        | how unevenly that activation is spread: low means a few words stand out |
 | end state                | π, k → ∞           | where activation settles after many steps, the same for every pair      |
-| **the swing**            | KL(p₁ ‖ π)         | how far the cohort still is from that end state                         |
+| the swing            | KL(p₁ ‖ π)         | how far the cohort still is from that end state                         |
 
 We tested these measures in a chain of six mixed-effects models, each adding one semantic construct (cosine similarity, neighborhood density, directional activation, cohort concentration, swing), on the [harmonized PWI dataset](/blog/2026/pwi-dataset/): 392,156 trials from 86 experiments.
 
