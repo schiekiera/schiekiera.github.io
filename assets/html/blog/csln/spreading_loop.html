@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spreading activation, step by step</title>
 <!--
-  Animated figure: spreading activation over steps in the toy lexicon (_shared/toy.js), pair DOG + RABBIT.
+  Animated figure: spreading activation over steps in the toy lexicon (_shared/toy.js).
+  switch    top left: DOG + RABBIT (concentrated cohort) or DOG + MATERIAL (diffuse cohort); the
+  figure blends to the other pair at the current time, so the two can be compared step by step
+  ?pair=material  start with DOG + MATERIAL
   network   ten words; links drawn for every positive similarity (width ~ similarity)
-  step 1    links from DOG and RABBIT light up; the cohort p1 grows (circle size ~ activation)
+  step 1    links from DOG and the distractor light up; the cohort p1 grows (circle size ~ activation)
   panel     bars of p_k over the eight other words, dashed marks at the end state pi;
   entropy gauge (0 to ln 8; H1 = cohort concentration); KL(p_k || pi) per step
   steps     k = 1, 2, 3, 5, 10, oo; KL(p1 || pi) is the swing
@@ -52,7 +55,7 @@
 </head>
 <body>
 <svg id="fig" xmlns="http://www.w3.org/2000/svg" role="img"
-     aria-label="Animated figure of spreading activation in a toy lexicon of ten words, drawn as a network: DOG, RABBIT, PET, CAT and HAMSTER form an animal cluster on the left, MATERIAL, FABRIC, PLASTIC and WOOD a material cluster on the right, and THING, linked to every word, sits at the top. Thicker links mean more similar words. Activation starts at the target DOG and the distractor RABBIT. After one step it lands on PET, CAT and HAMSTER (about 0.30 each) and a little on THING: the cohort, drawn as green circles whose size shows their activation, and as bars on the right. Its entropy, 1.31 nats, is the cohort concentration. Over steps 2, 3, 5, 10 and the limit, activation flows on through THING into the material words, the bars approach the end state pi (dashed marks), which is the same for every pair and favors the best-connected word, THING; the entropy rises to 2.06 nats and the distance to the end state, KL(p_k || pi), falls from 0.63 to zero. Its value at step 1 is the swing: how far the first-step cohort still has to travel."></svg>
+     aria-label="Animated figure of spreading activation in a toy lexicon of ten words, drawn as a network: DOG, RABBIT, PET, CAT and HAMSTER form an animal cluster on the left, MATERIAL, FABRIC, PLASTIC and WOOD a material cluster on the right, and THING, linked to every word, sits at the top. Thicker links mean more similar words. A switch in the top left chooses the distractor, RABBIT or MATERIAL. With RABBIT, activation from DOG and RABBIT lands after one step on PET, CAT and HAMSTER (about 0.30 each) and a little on THING: a concentrated cohort, drawn as green circles whose size shows their activation, and as bars on the right; its entropy, the cohort concentration, is 1.31 nats. Over steps 2, 3, 5, 10 and the limit, activation flows on through THING into the material words, the bars approach the end state pi (dashed marks), which is about the same for every pair and favors the best-connected word, THING; the entropy rises to 2.06 nats and the distance to the end state, KL(p_k || pi), falls from 0.63 to zero. Its value at step 1 is the swing. With MATERIAL, DOG and MATERIAL activate different words, so the cohort is spread over all eight other words from the first step (entropy 2.07 nats, near the maximum), it is already close to the end state, and the swing is small (0.02)."></svg>
 <div id="ctl" hidden>
   <button id="btn-restart" type="button" aria-label="Restart animation" title="Restart"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5V.5L4.75 3.5 8 6.5V4a4 4 0 1 1-4 4H2.5A5.5 5.5 0 1 0 8 2.5z"/></svg></button>
   <button id="btn-play" type="button" aria-label="Pause animation" title="Pause"></button>
@@ -304,10 +307,13 @@ function counter(node, a, b, t0, dur, f = v => fmt(v)) {
 const TOY = {"words": ["DOG", "RABBIT", "MATERIAL", "PET", "CAT", "HAMSTER", "THING", "FABRIC", "PLASTIC", "WOOD"], "S": [[0.0, 0.72, 0.0, 0.76, 0.72, 0.68, 0.24, 0.0, 0.0, 0.0], [0.72, 0.0, 0.0, 0.7, 0.72, 0.74, 0.24, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.66, 0.64, 0.62, 0.64], [0.76, 0.7, 0.0, 0.0, 0.52, 0.72, 0.24, 0.0, 0.0, 0.0], [0.72, 0.72, 0.0, 0.52, 0.0, 0.7, 0.24, 0.0, 0.0, 0.0], [0.68, 0.74, 0.0, 0.72, 0.7, 0.0, 0.24, 0.0, 0.0, 0.0], [0.24, 0.24, 0.66, 0.24, 0.24, 0.24, 0.0, 0.52, 0.52, 0.52], [0.0, 0.0, 0.64, 0.0, 0.0, 0.0, 0.52, 0.0, 0.26, 0.48], [0.0, 0.0, 0.62, 0.0, 0.0, 0.0, 0.52, 0.26, 0.0, 0.56], [0.0, 0.0, 0.64, 0.0, 0.0, 0.0, 0.52, 0.48, 0.56, 0.0]], "TM": [[0.3333, 0.1538, 0.0, 0.1624, 0.1538, 0.1453, 0.0513, 0.0, 0.0, 0.0], [0.1538, 0.3333, 0.0, 0.1496, 0.1538, 0.1581, 0.0513, 0.0, 0.0, 0.0], [0.0, 0.0, 0.3333, 0.0, 0.0, 0.0, 0.1719, 0.1667, 0.1615, 0.1667], [0.1723, 0.1587, 0.0, 0.3333, 0.1179, 0.1633, 0.0544, 0.0, 0.0, 0.0], [0.1655, 0.1655, 0.0, 0.1195, 0.3333, 0.1609, 0.0552, 0.0, 0.0, 0.0], [0.1472, 0.1602, 0.0, 0.1558, 0.1515, 0.3333, 0.0519, 0.0, 0.0, 0.0], [0.0468, 0.0468, 0.1287, 0.0468, 0.0468, 0.0468, 0.3333, 0.1014, 0.1014, 0.1014], [0.0, 0.0, 0.2246, 0.0, 0.0, 0.0, 0.1825, 0.3333, 0.0912, 0.1684], [0.0, 0.0, 0.2109, 0.0, 0.0, 0.0, 0.1769, 0.0884, 0.3333, 0.1905], [0.0, 0.0, 0.1939, 0.0, 0.0, 0.0, 0.1576, 0.1455, 0.1697, 0.3333]], "Hmax": 2.0794, "pairs": {"RABBIT": {"nb": ["MATERIAL", "PET", "CAT", "HAMSTER", "THING", "FABRIC", "PLASTIC", "WOOD"], "rows": {"DOG": [0.0, 0.3167, 0.3, 0.2833, 0.1, 0.0, 0.0, 0.0], "RABBIT": [0.0, 0.2917, 0.3, 0.3083, 0.1, 0.0, 0.0, 0.0]}, "steps": [{"k": 1, "p": [0.0, 0.3042, 0.3, 0.2958, 0.1, 0.0, 0.0, 0.0], "H": 1.3138, "KL": 0.6257}, {"k": 2, "p": [0.0108, 0.2833, 0.2793, 0.291, 0.11, 0.0085, 0.0085, 0.0085], "H": 1.4866, "KL": 0.4624}, {"k": 3, "p": [0.0222, 0.2669, 0.2631, 0.2787, 0.1167, 0.0171, 0.0172, 0.0181], "H": 1.607, "KL": 0.3529}, {"k": 5, "p": [0.042, 0.2413, 0.2379, 0.2532, 0.1264, 0.0317, 0.0323, 0.0352], "H": 1.7652, "KL": 0.2144}, {"k": 10, "p": [0.075, 0.1996, 0.1968, 0.2094, 0.1415, 0.056, 0.0576, 0.064], "H": 1.9417, "KL": 0.0708}, {"k": "∞", "p": [0.1221, 0.1403, 0.1384, 0.1469, 0.1632, 0.0906, 0.0935, 0.105], "H": 2.0594, "KL": 0.0}], "pi": [0.1221, 0.1403, 0.1384, 0.1469, 0.1632, 0.0906, 0.0935, 0.105]}, "MATERIAL": {"nb": ["RABBIT", "PET", "CAT", "HAMSTER", "THING", "FABRIC", "PLASTIC", "WOOD"], "rows": {"DOG": [0.2308, 0.2436, 0.2308, 0.2179, 0.0769, 0.0, 0.0, 0.0], "MATERIAL": [0.0, 0.0, 0.0, 0.0, 0.2578, 0.25, 0.2422, 0.25]}, "steps": [{"k": 1, "p": [0.1154, 0.1218, 0.1154, 0.109, 0.1674, 0.125, 0.1211, 0.125], "H": 2.071, "KL": 0.0238}, {"k": 2, "p": [0.1221, 0.119, 0.1158, 0.1191, 0.1736, 0.1121, 0.1131, 0.1253], "H": 2.0691, "KL": 0.0152}, {"k": 3, "p": [0.1253, 0.1191, 0.1171, 0.1233, 0.1743, 0.1073, 0.11, 0.1236], "H": 2.0681, "KL": 0.0118}, {"k": 5, "p": [0.129, 0.1217, 0.12, 0.1273, 0.1721, 0.1033, 0.1066, 0.1199], "H": 2.0677, "KL": 0.008}, {"k": 10, "p": [0.135, 0.1273, 0.1256, 0.1333, 0.1672, 0.0976, 0.1008, 0.1132], "H": 2.066, "KL": 0.0031}, {"k": "∞", "p": [0.145, 0.1366, 0.1348, 0.1431, 0.1589, 0.0883, 0.0911, 0.1022], "H": 2.0582, "KL": 0.0}], "pi": [0.145, 0.1366, 0.1348, 0.1431, 0.1589, 0.0883, 0.0911, 0.1022]}}};
 // TITLE: Spreading activation, step by step
 // NAME: spreading_loop.html
-// ARIA: Animated figure of spreading activation in a toy lexicon of ten words, drawn as a network: DOG, RABBIT, PET, CAT and HAMSTER form an animal cluster on the left, MATERIAL, FABRIC, PLASTIC and WOOD a material cluster on the right, and THING, linked to every word, sits at the top. Thicker links mean more similar words. Activation starts at the target DOG and the distractor RABBIT. After one step it lands on PET, CAT and HAMSTER (about 0.30 each) and a little on THING: the cohort, drawn as green circles whose size shows their activation, and as bars on the right. Its entropy, 1.31 nats, is the cohort concentration. Over steps 2, 3, 5, 10 and the limit, activation flows on through THING into the material words, the bars approach the end state pi (dashed marks), which is the same for every pair and favors the best-connected word, THING; the entropy rises to 2.06 nats and the distance to the end state, KL(p_k || pi), falls from 0.63 to zero. Its value at step 1 is the swing: how far the first-step cohort still has to travel.
-// DOC: Animated figure: spreading activation over steps in the toy lexicon (_shared/toy.js), pair DOG + RABBIT.
+// ARIA: Animated figure of spreading activation in a toy lexicon of ten words, drawn as a network: DOG, RABBIT, PET, CAT and HAMSTER form an animal cluster on the left, MATERIAL, FABRIC, PLASTIC and WOOD a material cluster on the right, and THING, linked to every word, sits at the top. Thicker links mean more similar words. A switch in the top left chooses the distractor, RABBIT or MATERIAL. With RABBIT, activation from DOG and RABBIT lands after one step on PET, CAT and HAMSTER (about 0.30 each) and a little on THING: a concentrated cohort, drawn as green circles whose size shows their activation, and as bars on the right; its entropy, the cohort concentration, is 1.31 nats. Over steps 2, 3, 5, 10 and the limit, activation flows on through THING into the material words, the bars approach the end state pi (dashed marks), which is about the same for every pair and favors the best-connected word, THING; the entropy rises to 2.06 nats and the distance to the end state, KL(p_k || pi), falls from 0.63 to zero. Its value at step 1 is the swing. With MATERIAL, DOG and MATERIAL activate different words, so the cohort is spread over all eight other words from the first step (entropy 2.07 nats, near the maximum), it is already close to the end state, and the swing is small (0.02).
+// DOC: Animated figure: spreading activation over steps in the toy lexicon (_shared/toy.js).
+// DOC:   switch    top left: DOG + RABBIT (concentrated cohort) or DOG + MATERIAL (diffuse cohort); the
+// DOC:             figure blends to the other pair at the current time, so the two can be compared step by step
+// DOC:   ?pair=material  start with DOG + MATERIAL
 // DOC:   network   ten words; links drawn for every positive similarity (width ~ similarity)
-// DOC:   step 1    links from DOG and RABBIT light up; the cohort p1 grows (circle size ~ activation)
+// DOC:   step 1    links from DOG and the distractor light up; the cohort p1 grows (circle size ~ activation)
 // DOC:   panel     bars of p_k over the eight other words, dashed marks at the end state pi;
 // DOC:             entropy gauge (0 to ln 8; H1 = cohort concentration); KL(p_k || pi) per step
 // DOC:   steps     k = 1, 2, 3, 5, 10, oo; KL(p1 || pi) is the swing
@@ -315,20 +321,28 @@ const TOY = {"words": ["DOG", "RABBIT", "MATERIAL", "PET", "CAT", "HAMSTER", "TH
 /* =====================================================================
    1. DATA  (TOY comes from _shared/toy.js)
    ===================================================================== */
-const PAIR = TOY.pairs.RABBIT;
-const STATES = PAIR.steps;                            // k = 1, 2, 3, 5, 10, oo
-const K_LABEL = STATES.map(s => String(s.k));
-const NBW = PAIR.nb;                                  // the eight other words (bar order)
-const PI = PAIR.pi;
+const PAIRS = [TOY.pairs.RABBIT, TOY.pairs.MATERIAL];
+const DIST = ['RABBIT', 'MATERIAL'];
+// the two pairs share the order of the other words, except the first (MATERIAL in one, RABBIT in the other)
+if (PAIRS[0].nb.slice(1).join() !== PAIRS[1].nb.slice(1).join()) throw new Error('toy.js: neighbor order differs');
+const NSTATE = PAIRS[0].steps.length;                 // k = 1, 2, 3, 5, 10, oo
+const K_LABEL = PAIRS[0].steps.map(s => String(s.k));
 const H_MAX = TOY.Hmax;
 const WIX = Object.fromEntries(TOY.words.map((w, i) => [w, i]));
+const barOf = w => (w === 'RABBIT' || w === 'MATERIAL' ? 0 : PAIRS[0].nb.indexOf(w));
+
+/* the pair shown: sel is the choice, q the blend between the pairs (0 = RABBIT, 1 = MATERIAL) */
+/* ?pair=material starts with MATERIAL */
+let sel = params.get('pair') === 'material' ? 1 : 0, q = sel, lastT = 0;
+on(t => { lastT = t; });
+const asDist = w => (w === 'RABBIT' ? 1 - q : w === 'MATERIAL' ? q : 0);
 
 /* =====================================================================
    2. TIMELINE  (seconds)
    ===================================================================== */
 const T = {
   net: 0.2,
-  spread: 2.4,                         // step 1: links from DOG and RABBIT light up, the cohort grows
+  spread: 2.4,                         // step 1: links from DOG and the distractor light up, the cohort grows
   panels: 2.8,
   gauge: 4.4, kl: 5.0,
   conc: 6.2,                           // the entropy is the cohort concentration
@@ -341,12 +355,22 @@ const T = {
 };
 const tStep = j => T.steps + (j - 1) * T.stepGap;     // start of the move to state j (j = 1 .. 5)
 const CAPTIONS = [
-  [0.0,            T.spread - 0.1,  'Ten words, linked by how similar they are'],
-  [T.spread - 0.1, T.conc,          'One step from DOG and RABBIT: the cohort'],
-  [T.conc,         T.piMarks,       'Its entropy is the cohort concentration'],
-  [T.piMarks,      tStep(4),        'Further steps carry activation into the rest of the network'],
-  [tStep(4),       T.swing,         'It settles in the end state, the same for every pair'],
-  [T.swing,        T.fadeOut,       'The swing: how far the first-step cohort still has to travel'],
+  [
+    [0.0,            T.spread - 0.1,  'Ten words, linked by how similar they are'],
+    [T.spread - 0.1, T.conc,          'One step from DOG and RABBIT: the cohort'],
+    [T.conc,         T.piMarks,       'Its entropy is the cohort concentration'],
+    [T.piMarks,      tStep(4),        'Further steps carry activation into the rest of the network'],
+    [tStep(4),       T.swing,         'It settles in the end state, the same for every pair'],
+    [T.swing,        T.fadeOut,       'The swing: how far the first-step cohort still has to travel'],
+  ],
+  [
+    [0.0,            T.spread - 0.1,  'Ten words, linked by how similar they are'],
+    [T.spread - 0.1, T.conc,          'One step from DOG and MATERIAL: the cohort'],
+    [T.conc,         T.piMarks,       'Its entropy, the cohort concentration, is near the maximum'],
+    [T.piMarks,      tStep(4),        'Further steps change little: activation is already spread out'],
+    [tStep(4),       T.swing,         'It settles in the end state, the same for every pair'],
+    [T.swing,        T.fadeOut,       'A small swing: the cohort starts close to the end state'],
+  ],
 ];
 
 /* =====================================================================
@@ -362,23 +386,27 @@ const POS = {
   DOG: [96, 316], PET: [212, 206], HAMSTER: [318, 322], RABBIT: [258, 466], CAT: [114, 470],
   MATERIAL: [496, 222], FABRIC: [588, 326], PLASTIC: [448, 414], WOOD: [568, 478],
 };
-const END_R = 34;
+const END_R = 36;
+const END_FS = { DOG: 18, RABBIT: 15, MATERIAL: 11.5 };
 const nodeR = p => 8 + 30 * Math.sqrt(clamp(p / 0.31));
+const TG = { x: 20, y: 24, w: 292, h: 38 };            // the pair switch
+const KPILL = { cx: 420, y: 52 };
 
 /* right panel */
 const PX0 = 668, PX1 = 1010;
 const BAR = { base: 196, scale: 330 };
 const bstep = (PX1 - PX0) / 8, bw = 26;
 const barCx = j => PX0 + (j + 0.5) * bstep;
-const GA = { y: 318, h: 14 };
+const GA = { y: 318, h: 14, x1: PX1 - 34 };            // gauge from PX0 to x1, 'max' to its right
 const KLP = { y0: 438, base: 548, max: 0.7, x0: 694, x1: 1000 };
-const gx = h => PX0 + (PX1 - PX0) * clamp(h / H_MAX);
-const klx = j => KLP.x0 + (KLP.x1 - KLP.x0) * j / (STATES.length - 1);
+const gx = h => PX0 + (GA.x1 - PX0) * clamp(h / H_MAX);
+const klx = j => KLP.x0 + (KLP.x1 - KLP.x0) * j / (NSTATE - 1);
 const kly = v => KLP.base - (KLP.base - KLP.y0) * v / KLP.max;
 
 const mixH = (a, b, p) => '#' + mix(a, b, p).match(/\d+/g).map(n => (+n).toString(16).padStart(2, '0')).join('');
 const colP = v => mixH('#F1F8EF', C.coh, 0.06 + 0.94 * clamp(v / 0.32));
 const IT = { 'font-style': 'italic' };
+const HALO = { stroke: '#ffffff', 'stroke-width': 4, 'paint-order': 'stroke', 'stroke-linejoin': 'round' };
 
 /* rich text: parts [str, attrs] in one <text>; attrs may hold sub: true (subscript) */
 function rich(parent, x, y, parts, attrs = {}) {
@@ -399,19 +427,41 @@ function rich(parent, x, y, parts, attrs = {}) {
 /* which state the walk is in: 0 (k = 1) .. 5 (k -> oo), fractional while moving */
 const stateAt = t => {
   let u = 0;
-  for (let j = 1; j < STATES.length; j++) u += ramp(t, tStep(j), T.stepDur, easeInOut);
+  for (let j = 1; j < NSTATE; j++) u += ramp(t, tStep(j), T.stepDur, easeInOut);
   return u;
 };
 const between = (u, f) => {
-  const j0 = Math.floor(u), j1 = Math.min(STATES.length - 1, j0 + 1), p = u - j0;
-  const a = f(j0), b = f(j1);
-  return typeof a === 'number' ? lerp(a, b, p) : a.map((v, i) => lerp(v, b[i], p));
+  const j0 = Math.floor(u), j1 = Math.min(NSTATE - 1, j0 + 1), p = u - j0;
+  return lerp(f(j0), f(j1), p);
 };
-/* activation of word w in the figure: 0 before step 1, then p_k */
+const grow = (t, j) => ramp(t, T.spread + 0.4 + 0.05 * j, 0.7, easeOut);
+const pOf = (k, j, u) => between(u, s => PAIRS[k].steps[s].p[j]);       // bar j of pair k in state u
+const blend = f => lerp(f(0), f(1), q);                                 // a value of the pair shown
+/* activation of bar j (0 before step 1, then p_k) */
+const barVal = (t, j) => { const u = stateAt(t); return blend(k => pOf(k, j, u)) * grow(t, j); };
+/* activation of word w as one of the other words (RABBIT only in the MATERIAL pair, and vice versa) */
 const act = (t, w) => {
-  const j = NBW.indexOf(w);
-  return between(stateAt(t), s => STATES[s].p[j]) * ramp(t, T.spread + 0.4 + 0.05 * j, 0.7, easeOut);
+  if (w === 'RABBIT' || w === 'MATERIAL') return pOf(w === 'RABBIT' ? 1 : 0, 0, stateAt(t)) * grow(t, 0);
+  return barVal(t, barOf(w));
 };
+
+/* switch to pair k: blend at the current time, so the pairs can be compared at any step */
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let blendTimer = null;
+function setPair(k) {
+  if (k === sel) return;
+  sel = k;
+  const from = q, t0 = performance.now(), dur = REDUCED ? 0 : 450;
+  clearInterval(blendTimer);
+  const stepBlend = () => {
+    const p = dur ? clamp((performance.now() - t0) / dur) : 1;
+    q = lerp(from, k, easeInOut(p));
+    if (window.renderAt) window.renderAt(lastT);      // also while paused
+    if (p >= 1) clearInterval(blendTimer);
+  };
+  blendTimer = setInterval(stepBlend, 16);
+  stepBlend();
+}
 
 /* =====================================================================
    4. BUILD
@@ -420,6 +470,7 @@ const gFig = el('g');
 const gEdges = el('g', {}, gFig);
 const gFlow = el('g', {}, gFig);
 const gNodes = el('g', {}, gFig);
+const gEnds = el('g', {}, gFig);
 const gPanel = el('g', {}, gFig);
 
 /* ---- links: every positive similarity ---- */
@@ -428,61 +479,68 @@ for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) {
   const s = TOY.S[i][j];
   if (!s) continue;
   const [a, b] = [TOY.words[i], TOY.words[j]];
-  const ln = el('line', { x1: POS[a][0], y1: POS[a][1], x2: POS[b][0], y2: POS[b][1], stroke: '#D3D6DB',
-                          'stroke-width': 0.6 + 4.2 * s * s, 'stroke-linecap': 'round' }, gEdges);
+  el('line', { x1: POS[a][0], y1: POS[a][1], x2: POS[b][0], y2: POS[b][1], stroke: '#D3D6DB',
+               'stroke-width': 0.6 + 4.2 * s * s, 'stroke-linecap': 'round' }, gEdges);
 }
 on(t => gEdges.setAttribute('opacity', ramp(t, T.net, 0.6)));
 
-/* ---- step 1: activation flows out of DOG and RABBIT along their links ---- */
-['DOG', 'RABBIT'].forEach((src, side) => {
-  const col = side ? C.d : '#D9B700';
-  NBW.forEach((w, j) => {
-    const s = TOY.S[WIX[src]][WIX[w]];
-    if (!s) return;
-    const [x0, y0] = POS[src], [x1, y1] = POS[w];
-    const ln = el('line', { x1: x0, y1: y0, stroke: col, 'stroke-width': 1 + 5 * s * s, 'stroke-linecap': 'round' }, gFlow);
-    const t0 = T.spread + 0.06 * j + 0.1 * side;
-    on(t => {
-      const p = ramp(t, t0, 0.7, easeOut);
-      ln.setAttribute('x2', lerp(x0, x1, p)); ln.setAttribute('y2', lerp(y0, y1, p));
-      ln.setAttribute('opacity', (side ? 0.45 : 0.7) * (p > 0 ? 1 : 0) * (1 - ramp(t, T.piMarks, 0.8)));
+/* ---- step 1: activation flows out of DOG and the distractor along their links ---- */
+PAIRS.forEach((P, k) => {
+  const g = el('g', {}, gFlow);
+  ['DOG', DIST[k]].forEach((src, side) => {
+    const col = side ? C.d : '#D9B700';
+    P.nb.forEach((w, j) => {
+      const s = TOY.S[WIX[src]][WIX[w]];
+      if (!s) return;
+      const [x0, y0] = POS[src], [x1, y1] = POS[w];
+      const ln = el('line', { x1: x0, y1: y0, stroke: col, 'stroke-width': 1 + 5 * s * s, 'stroke-linecap': 'round' }, g);
+      const t0 = T.spread + 0.06 * j + 0.1 * side;
+      on(t => {
+        const p = ramp(t, t0, 0.7, easeOut);
+        ln.setAttribute('x2', lerp(x0, x1, p)); ln.setAttribute('y2', lerp(y0, y1, p));
+        ln.setAttribute('opacity', (side ? 0.45 : 0.7) * (p > 0 ? 1 : 0) * (1 - ramp(t, T.piMarks, 0.8)));
+      });
     });
   });
+  on(() => g.setAttribute('opacity', k ? q : 1 - q));
 });
 
-/* ---- the eight other words: circle size ~ activation ---- */
-NBW.forEach(w => {
+/* ---- the other words: circle size ~ activation ---- */
+TOY.words.filter(w => w !== 'DOG').forEach(w => {
   const [x, y] = POS[w];
-  const c = el('circle', { cx: x, cy: y, 'stroke-width': 1.4 }, gNodes);
-  const lab = text(gNodes, x, y, w, { 'font-size': 13.5, 'text-anchor': 'middle', class: 'serif', fill: C.text,
-                                       stroke: '#ffffff', 'stroke-width': 4, 'paint-order': 'stroke', 'stroke-linejoin': 'round' });
+  const g = el('g', {}, gNodes);
+  const c = el('circle', { cx: x, cy: y, 'stroke-width': 1.4 }, g);
+  const lab = text(g, x, y, w, { 'font-size': 13.5, 'text-anchor': 'middle', class: 'serif', fill: C.text, ...HALO });
   on(t => {
     const a = act(t, w), r = nodeR(a);
     c.setAttribute('r', r);
     c.setAttribute('fill', a > 0.004 ? colP(a) : C.offTint);
     c.setAttribute('stroke', a > 0.004 ? C.cohDark : C.faint);
     lab.setAttribute('y', y + r + 16);
+    g.setAttribute('opacity', 1 - asDist(w));
   });
 });
 on(t => gNodes.setAttribute('opacity', ramp(t, T.net, 0.6)));
 
-/* ---- DOG and RABBIT ---- */
-[['DOG', C.t, C.ink, 'target', C.tInk], ['RABBIT', C.d, '#ffffff', 'distractor', C.dInk]].forEach(([w, fill, ink, role, roleInk]) => {
+/* ---- DOG and the distractor (RABBIT or MATERIAL) ---- */
+[['DOG', C.t, C.ink, 'target', C.tInk], ...DIST.map(w => [w, C.d, '#ffffff', 'distractor', C.dInk])].forEach(([w, fill, ink, role, roleInk]) => {
   const [x, y] = POS[w];
-  const g = el('g', {}, gNodes);
+  const g = el('g', {}, gEnds);
   el('circle', { cx: x, cy: y, r: END_R, fill, stroke: C.ink, 'stroke-width': 1.8 }, g);
-  text(g, x, y + 5.5, w, { 'font-size': w.length > 4 ? 15 : 18, 'font-weight': 700, 'text-anchor': 'middle', class: 'serif', fill: ink });
-  text(g, x, y + END_R + 19, role, { 'font-size': 13.5, 'font-style': 'italic', 'text-anchor': 'middle', class: 'sans', fill: roleInk });
+  text(g, x, y + END_FS[w] * 0.36, w, { 'font-size': END_FS[w], 'font-weight': 700, 'text-anchor': 'middle', class: 'serif', fill: ink });
+  text(g, x, y + END_R + 19, role, { 'font-size': 13.5, 'font-style': 'italic', 'text-anchor': 'middle', class: 'sans', fill: roleInk, ...HALO });
   on(t => {
     const s = 1 + 0.08 * bump(t, T.spread - 0.1, 0.6);
     g.setAttribute('transform', `translate(${x} ${y}) scale(${s}) translate(${-x} ${-y})`);
+    g.setAttribute('opacity', w === 'DOG' ? 1 : asDist(w));
   });
 });
+on(t => gEnds.setAttribute('opacity', ramp(t, T.net, 0.6)));
 
 /* ---- step counter ---- */
 {
   const g = el('g', {}, gPanel);
-  const cx = 340, y = 52;
+  const { cx, y } = KPILL;
   el('rect', { x: cx - 62, y: y - 24, width: 124, height: 36, rx: 18, fill: '#ffffff', stroke: C.cardStroke, 'stroke-width': 1.5 }, g);
   const labs = K_LABEL.map(k => {
     const parts = k === '∞' ? [['k', IT], [' → ∞', {}]] : [['k', IT], [` = ${k}`, {}]];
@@ -501,25 +559,31 @@ on(t => gNodes.setAttribute('opacity', ramp(t, T.net, 0.6)));
   rich(g, PX0, 52, [['Activation ', {}], ['p', { ...IT, class: 'serif', 'font-weight': 400 }], ['k', { ...IT, class: 'serif', 'font-weight': 400, sub: true }]],
        { 'font-size': 17, 'font-weight': 700, class: 'sans', fill: C.text });
   el('line', { x1: PX0, x2: PX1, y1: BAR.base, y2: BAR.base, stroke: '#9AA0A8', 'stroke-width': 1.4 }, g);
-  const bars = NBW.map(() => el('rect', { width: bw, stroke: C.cohDark, 'stroke-width': 1 }, g));
-  NBW.forEach((w, j) => {
+  const bars = PAIRS[0].nb.map((w, j) => el('rect', { x: barCx(j) - bw / 2, width: bw, stroke: C.cohDark, 'stroke-width': 1 }, g));
+  const firstLab = [];
+  PAIRS[0].nb.forEach((w, j) => {
     const cx = barCx(j) + 4, cy = BAR.base + 13;
-    text(g, cx, cy, w, { 'font-size': 11.5, 'text-anchor': 'end', class: 'serif', fill: C.muted, transform: `rotate(-40 ${cx} ${cy})` });
-  });
-  // the end state pi: a dashed mark over each bar, and a legend
-  const gPi = el('g', {}, g);
-  NBW.forEach((w, j) => el('line', { x1: barCx(j) - bw / 2 - 4, x2: barCx(j) + bw / 2 + 4, y1: BAR.base - PI[j] * BAR.scale,
-                                     y2: BAR.base - PI[j] * BAR.scale, stroke: C.ink, 'stroke-width': 2, 'stroke-dasharray': '4 3' }, gPi));
-  el('line', { x1: PX1 - 108, x2: PX1 - 84, y1: 47, y2: 47, stroke: C.ink, 'stroke-width': 2, 'stroke-dasharray': '4 3' }, gPi);
-  rich(gPi, PX1, 52, [['end state ', {}], ['π', { ...IT, class: 'serif', 'font-size': 17 }]], { 'font-size': 14, 'text-anchor': 'end', class: 'sans', fill: C.ink });
-  on(t => {
-    NBW.forEach((w, j) => {
-      const h = act(t, w) * BAR.scale;
-      bars[j].setAttribute('x', barCx(j) - bw / 2);
-      bars[j].setAttribute('y', BAR.base - h); bars[j].setAttribute('height', Math.max(0, h));
-      bars[j].setAttribute('fill', colP(act(t, w)));
-      bars[j].setAttribute('opacity', h > 0.5 ? 1 : 0);
+    const names = j === 0 ? [PAIRS[0].nb[0], PAIRS[1].nb[0]] : [w];
+    names.forEach(s => {
+      const lab = text(g, cx, cy, s, { 'font-size': 11.5, 'text-anchor': 'end', class: 'serif', fill: C.muted, transform: `rotate(-40 ${cx} ${cy})` });
+      if (j === 0) firstLab.push(lab);
     });
+  });
+  // the end state pi: a dashed mark over each bar, and a legend (kept clear of the buttons in the top right)
+  const gPi = el('g', {}, g);
+  const piMarks = PAIRS[0].nb.map((w, j) => el('line', { x1: barCx(j) - bw / 2 - 4, x2: barCx(j) + bw / 2 + 4, stroke: C.ink, 'stroke-width': 2, 'stroke-dasharray': '4 3' }, gPi));
+  const LEG_Y = 84;
+  el('line', { x1: PX1 - 108, x2: PX1 - 84, y1: LEG_Y - 5, y2: LEG_Y - 5, stroke: C.ink, 'stroke-width': 2, 'stroke-dasharray': '4 3' }, gPi);
+  rich(gPi, PX1, LEG_Y, [['end state ', {}], ['π', { ...IT, class: 'serif', 'font-size': 17 }]], { 'font-size': 14, 'text-anchor': 'end', class: 'sans', fill: C.ink });
+  on(t => {
+    bars.forEach((b, j) => {
+      const v = barVal(t, j), h = v * BAR.scale;
+      b.setAttribute('y', BAR.base - h); b.setAttribute('height', Math.max(0, h));
+      b.setAttribute('fill', colP(v));
+      b.setAttribute('opacity', h > 0.5 ? 1 : 0);
+    });
+    piMarks.forEach((m, j) => { const y = BAR.base - blend(k => PAIRS[k].pi[j]) * BAR.scale; m.setAttribute('y1', y); m.setAttribute('y2', y); });
+    firstLab[0].setAttribute('opacity', 1 - q); firstLab[1].setAttribute('opacity', q);
     gPi.setAttribute('opacity', ramp(t, T.piMarks, 0.6));
   });
   on(t => g.setAttribute('opacity', ramp(t, T.panels, 0.5)));
@@ -533,27 +597,28 @@ on(t => gNodes.setAttribute('opacity', ramp(t, T.net, 0.6)));
   const titleB = rich(g, PX0, GA.y - 28, [['H', { ...IT, class: 'serif' }], ['1', { class: 'serif', sub: true }], [' = cohort concentration', {}]],
                       { 'font-size': 17, 'font-weight': 700, class: 'sans', fill: C.cohDark });
   const val = text(g, PX1, GA.y - 28, '', { 'font-size': 17, 'text-anchor': 'end', class: 'serif', fill: C.ink });
-  el('rect', { x: PX0, y: GA.y, width: PX1 - PX0, height: GA.h, rx: GA.h / 2, fill: C.offTint, stroke: '#C9CDD3', 'stroke-width': 1.2 }, g);
+  el('rect', { x: PX0, y: GA.y, width: GA.x1 - PX0, height: GA.h, rx: GA.h / 2, fill: C.offTint, stroke: '#C9CDD3', 'stroke-width': 1.2 }, g);
   const fill = el('rect', { x: PX0, y: GA.y, height: GA.h, rx: GA.h / 2, fill: C.cohMid }, g);
   text(g, PX0, GA.y + GA.h + 19, '0', { 'font-size': 12.5, 'text-anchor': 'middle', class: 'serif', fill: C.muted });
-  text(g, PX1, GA.y + GA.h + 19, 'max', { 'font-size': 12.5, 'text-anchor': 'middle', class: 'serif', fill: C.muted });
+  text(g, GA.x1 + 7, GA.y + GA.h / 2 + 4.5, 'max', { 'font-size': 12.5, class: 'serif', fill: C.muted });
   // H1, left behind as a tick when the walk moves on
-  const h1 = STATES[0].H;
-  const h1Mark = el('line', { x1: gx(h1), x2: gx(h1), y1: GA.y - 4, y2: GA.y + GA.h + 4, stroke: C.cohDark, 'stroke-width': 2.6 }, g);
-  const h1Lab = rich(g, gx(h1), GA.y + GA.h + 19, [['H', IT], ['1', { sub: true }]], { 'font-size': 15, 'text-anchor': 'middle', class: 'serif', fill: C.cohDark, 'font-weight': 600 });
+  const h1Mark = el('line', { y1: GA.y - 4, y2: GA.y + GA.h + 4, stroke: C.cohDark, 'stroke-width': 2.6 }, g);
+  const h1Lab = rich(g, 0, GA.y + GA.h + 19, [['H', IT], ['1', { sub: true }]], { 'font-size': 15, 'text-anchor': 'middle', class: 'serif', fill: C.cohDark, 'font-weight': 600 });
   const marker = el('path', { d: 'M -7 -10 L 7 -10 L 0 0 Z', fill: C.ink }, g);
   on(t => {
     const u = stateAt(t);
-    const h = between(u, j => STATES[j].H);
-    const grow = ramp(t, T.gauge, 0.9, easeOut);
-    const hv = h * grow;
+    const h = blend(k => between(u, j => PAIRS[k].steps[j].H));
+    const growG = ramp(t, T.gauge, 0.9, easeOut);
+    const hv = h * growG;
     fill.setAttribute('width', Math.max(GA.h, gx(hv) - PX0));
     marker.setAttribute('transform', `translate(${gx(hv)} ${GA.y - 1})`);
-    marker.setAttribute('opacity', grow > 0 ? 1 : 0);
-    val.textContent = grow > 0 ? `${hv.toFixed(2)} nats` : '';
+    marker.setAttribute('opacity', growG > 0 ? 1 : 0);
+    val.textContent = growG > 0 ? `${hv.toFixed(2)} nats` : '';
     const conc = window_(t, T.conc, T.steps + 0.3, 0.45);
     titleA.setAttribute('opacity', 1 - conc);
     titleB.setAttribute('opacity', conc);
+    const x1 = gx(blend(k => PAIRS[k].steps[0].H));
+    h1Mark.setAttribute('x1', x1); h1Mark.setAttribute('x2', x1); h1Lab.setAttribute('x', x1);
     h1Mark.setAttribute('opacity', ramp(t, T.conc, 0.5));
     h1Lab.setAttribute('opacity', clamp((u - 0.35) / 0.3));
     fill.setAttribute('fill', mix(C.cohMid, C.cohDark, bump(t, T.conc, 1.2) * 0.6));
@@ -575,42 +640,87 @@ on(t => gNodes.setAttribute('opacity', ramp(t, T.net, 0.6)));
   [0, 0.2, 0.4, 0.6].forEach(v => text(g, KLP.x0 - 18, kly(v) + 4, v.toFixed(1), { 'font-size': 12.5, 'text-anchor': 'end', class: 'sans', fill: C.muted }));
   K_LABEL.forEach((k, j) => text(g, klx(j), KLP.base + 20, k, { 'font-size': 13.5, 'text-anchor': 'middle', class: 'serif', fill: C.muted }));
   rich(g, PX0 - 18, KLP.base + 20, [['k', IT]], { 'font-size': 14, 'text-anchor': 'end', class: 'serif', fill: C.muted });
-  const segs = STATES.slice(1).map(() => el('line', { stroke: C.cohDark, 'stroke-width': 2 }, g));
-  const dots = STATES.map(() => el('circle', { r: 5, fill: C.cohDark, stroke: '#ffffff', 'stroke-width': 1.5 }, g));
-  // the swing: KL at step 1, as a drop line from the k = 1 point to zero
-  const kl1 = STATES[0].KL;
+  const segs = PAIRS[0].steps.slice(1).map(() => el('line', { stroke: C.cohDark, 'stroke-width': 2 }, g));
+  const dots = PAIRS[0].steps.map(() => el('circle', { r: 5, fill: C.cohDark, stroke: '#ffffff', 'stroke-width': 1.5 }, g));
+  const klAt = j => blend(k => PAIRS[k].steps[j].KL);
+  // the swing: KL at step 1, as a drop line from the k = 1 point to zero, with a label
   const sw = el('g', {}, g);
-  el('line', { x1: klx(0), x2: klx(0), y1: kly(kl1) + 9, y2: kly(0), stroke: C.slow, 'stroke-width': 2.2, 'stroke-dasharray': '5 4' }, sw);
-  const lx = klx(1) + 18, ly = kly(0.66);
-  el('path', { d: `M ${lx - 6} ${ly - 5} Q ${klx(0) + 26} ${ly - 5} ${klx(0) + 12} ${kly(kl1) - 2}`, fill: 'none', stroke: C.slow, 'stroke-width': 1.5 }, sw);
-  text(sw, lx, ly, 'the swing', { 'font-size': 16, 'font-weight': 700, class: 'sans', fill: C.slow });
-  rich(sw, lx, ly + 21, [['KL(', {}], ['p', IT], ['1', { sub: true }], [' ‖ ', {}], ['π', IT], [`) = ${kl1.toFixed(2)}`, {}]],
-       { 'font-size': 16, class: 'serif', fill: C.slow });
-  const ring = el('circle', { cx: klx(0), cy: kly(kl1), r: 10, fill: 'none', stroke: C.slow, 'stroke-width': 2 }, sw);
+  const drop = el('line', { x1: klx(0), x2: klx(0), y2: kly(0), stroke: C.slow, 'stroke-width': 2.2, 'stroke-dasharray': '5 4' }, sw);
+  const lead = el('path', { fill: 'none', stroke: C.slow, 'stroke-width': 1.5 }, sw);
+  const swName = text(sw, 0, 0, 'the swing', { 'font-size': 16, 'font-weight': 700, class: 'sans', fill: C.slow });
+  const swVal = rich(sw, 0, 0, [['KL(', {}], ['p', IT], ['1', { sub: true }], [' ‖ ', {}], ['π', IT], [')', {}]],
+                     { 'font-size': 16, class: 'serif', fill: C.slow });
+  const swNum = swVal.lastChild;
+  const ring = el('circle', { r: 10, fill: 'none', stroke: C.slow, 'stroke-width': 2 }, sw);
   on(t => {
     const u = stateAt(t);
     const first = ramp(t, T.kl, 0.4, easeOutBack);
-    STATES.forEach((st, j) => {
+    PAIRS[0].steps.forEach((st, j) => {
       const p = j === 0 ? first : clamp((u - (j - 1)) / 1);
-      dots[j].setAttribute('cx', klx(j)); dots[j].setAttribute('cy', kly(st.KL));
+      dots[j].setAttribute('cx', klx(j)); dots[j].setAttribute('cy', kly(klAt(j)));
       dots[j].setAttribute('r', 5 * clamp(p * 1.3));
       dots[j].setAttribute('opacity', p > 0 ? 1 : 0);
       if (j > 0) {
-        const q = clamp((u - (j - 1)) / 1);
+        const qq = clamp((u - (j - 1)) / 1);
         const ln = segs[j - 1];
-        ln.setAttribute('x1', klx(j - 1)); ln.setAttribute('y1', kly(STATES[j - 1].KL));
-        ln.setAttribute('x2', lerp(klx(j - 1), klx(j), q)); ln.setAttribute('y2', lerp(kly(STATES[j - 1].KL), kly(st.KL), q));
-        ln.setAttribute('opacity', q > 0 ? 1 : 0);
+        ln.setAttribute('x1', klx(j - 1)); ln.setAttribute('y1', kly(klAt(j - 1)));
+        ln.setAttribute('x2', lerp(klx(j - 1), klx(j), qq)); ln.setAttribute('y2', lerp(kly(klAt(j - 1)), kly(klAt(j)), qq));
+        ln.setAttribute('opacity', qq > 0 ? 1 : 0);
       }
     });
-    sw.setAttribute('opacity', ramp(t, T.swing + 0.2, 0.5));
+    // the label sits high for the large swing (RABBIT) and low for the small one (MATERIAL)
+    const kl1 = klAt(0), py = kly(kl1);
+    const lx = klx(1) + 18, ly = lerp(kly(0.66), kly(0.30), q);
+    drop.setAttribute('y1', Math.min(py + 9, kly(0)));
+    drop.setAttribute('opacity', py + 9 < kly(0) - 3 ? 1 : 0);
+    lead.setAttribute('d', `M ${lx - 6} ${ly - 5} Q ${klx(0) + 26} ${ly - 5} ${klx(0) + 12} ${py - 3}`);
+    swName.setAttribute('x', lx); swName.setAttribute('y', ly);
+    swVal.setAttribute('x', lx); swVal.setAttribute('y', ly + 21);
+    swNum.textContent = `) = ${kl1.toFixed(2)}`;
+    ring.setAttribute('cx', klx(0)); ring.setAttribute('cy', py);
     ring.setAttribute('r', 9 + 3 * bump(t, T.swing + 0.5, 0.8));
+    sw.setAttribute('opacity', ramp(t, T.swing + 0.2, 0.5));
   });
   on(t => g.setAttribute('opacity', ramp(t, T.kl - 0.3, 0.5)));
 }
 
-captions(gFig, CAPTIONS, W / 2, CAP_Y);
+/* ---- captions, one set per pair ---- */
+{
+  const gc = [el('g', {}, gFig), el('g', {}, gFig)];
+  gc.forEach((g, k) => captions(g, CAPTIONS[k], W / 2, CAP_Y));
+  on(() => { gc[0].setAttribute('opacity', 1 - q); gc[1].setAttribute('opacity', q); });
+}
 on(t => gFig.setAttribute('opacity', 1 - ramp(t, T.fadeOut, 0.8)));
+
+/* ---- the pair switch (outside gFig: it stays put while the loop fades) ---- */
+{
+  const g = el('g', { role: 'radiogroup', 'aria-label': 'Distractor word' });
+  el('rect', { x: TG.x, y: TG.y, width: TG.w, height: TG.h, rx: TG.h / 2, fill: C.offTint, stroke: C.cardStroke, 'stroke-width': 1.5 }, g);
+  const thumb = el('rect', { y: TG.y + 3, width: TG.w / 2 - 6, height: TG.h - 6, rx: (TG.h - 6) / 2, fill: '#ffffff', stroke: '#C5CAD1', 'stroke-width': 1.2 }, g);
+  const labs = DIST.map((d, k) => {
+    const tx = el('text', { x: TG.x + TG.w / 4 * (1 + 2 * k), y: TG.y + TG.h / 2 + 5, 'font-size': 14, 'font-weight': 700,
+                            'text-anchor': 'middle', class: 'serif' }, g);
+    return [['DOG', C.tInk], [' + ', C.muted], [d, C.dInk]].map(([s, f]) => {
+      const sp = el('tspan', {}, tx); sp.textContent = s.replace(/ /g, ' '); return [sp, f];
+    });
+  });
+  const hits = DIST.map((d, k) => {
+    const r = el('rect', { x: TG.x + k * TG.w / 2, y: TG.y, width: TG.w / 2, height: TG.h, rx: TG.h / 2, fill: 'transparent',
+                           tabindex: 0, role: 'radio', 'aria-label': `DOG + ${d}`, style: 'cursor: pointer' }, g);
+    r.addEventListener('click', e => { e.stopPropagation(); setPair(k); });      // not also pause / play
+    r.addEventListener('keydown', e => {
+      const n = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? 0 : null;
+      if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); setPair(k); }
+      else if (n !== null) { e.preventDefault(); e.stopPropagation(); setPair(n); hits[n].focus(); }
+    });
+    return r;
+  });
+  on(() => {
+    thumb.setAttribute('x', TG.x + 3 + q * TG.w / 2);
+    labs.forEach((parts, k) => { const a = k ? q : 1 - q; parts.forEach(([sp, f]) => sp.setAttribute('fill', mix('#A9AEB6', f, a))); });
+    hits.forEach((r, k) => { r.setAttribute('aria-checked', String(sel === k)); r.setAttribute('tabindex', sel === k ? 0 : -1); });
+  });
+}
 
 /* =====================================================================
    PLAYBACK

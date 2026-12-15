@@ -372,15 +372,15 @@ const CAP_Y = 552;
 setViewBox(W, SHOW_CAPTION ? 580 : 500);
 const MC = 28, MX = 118, MY = 124;                          // matrix: cell, origin
 const mx = j => MX + j * MC, my = i => MY + i * MC;
-const BC = 32, BX = 452;                                    // lifted block (rows t, d) and p1 row
+const BC = 32, BX = 444;                                    // lifted block (rows t, d) and p1 row
 const bx = j => BX + j * BC;
 const ROW_Y = { t: 168, d: 200, p: 294 };
 const LAB_X = BX - 12;
-const CARD = { x: 734, w: 296, h: 222, y: [30, 262] };
-const BAR = { x0: 33, step: 33, w: 22, base: 126, scale: 270 };   // within a card
+const CARD = { x: 718, w: 312, h: 220, y: [50, 278] };   // below the buttons in the top right
+const BAR = { x0: 52, step: 32, w: 22, base: 122, scale: 270 };   // within a card
 const barCx = j => CARD.x + BAR.x0 + j * BAR.step;
 const barBase = k => CARD.y[k] + BAR.base;
-const GAUGE = { dx: 150, dy: 186, w: 128, h: 16 };
+const GAUGE = { dx: 156, dy: 180, w: 136, h: 16 };
 const TRIAL = { x: 370, y: 140, w: 300, h: 232 };            // the trial card at full size
 const MINI = { x: 22, y: 16, s: 0.27 };                      // ... and in the corner
 
