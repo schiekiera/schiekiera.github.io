@@ -27,7 +27,7 @@ social: true # includes social icons at the bottom of the page
   </li>
   <li class="bio-facts__row">
     <span class="bio-facts__icon"><i class="fa-solid fa-user-tie" aria-hidden="true"></i></span>
-    <span class="bio-facts__text"><strong>Supervisor:</strong> <a href="https://sites.google.com/site/fritzgntr/home">Prof. Dr. Fritz Günther</a></span>
+    <span class="bio-facts__text"><strong>Supervisor:</strong> <a href="https://fritzguenther.de">Prof. Dr. Fritz Günther</a></span>
   </li>
   <li class="bio-facts__row">
     <span class="bio-facts__icon"><i class="fa-solid fa-flask" aria-hidden="true"></i></span>
